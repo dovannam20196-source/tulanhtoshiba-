@@ -12,7 +12,7 @@ jobs:
         run: |
           python3 -m pip install -U platformio
           mkdir -p src
-          printf "[env:esp32dev]\nplatform = espressif32\nboard = esp32dev\nframework = arduino\n" > platformio.ini
+          printf "[env:esp32dev]\nplatform = espressif32\nboard = esp32dev\nframework = arduino\nboard_build.flash_mode = dout\n" > platformio.ini
           cat << 'EOF' > src/main.cpp
           #include <Arduino.h>
           #include <WiFi.h>
