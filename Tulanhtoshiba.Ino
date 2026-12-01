@@ -7,29 +7,25 @@
 const char* AP_SSID = "TuLanh_Toshiba_Inverter";
 const char* AP_PASS = "88888888";
 
-// 1. Cum Bo phim 7 day (KB-5150&)
-#define PIN_LED1         4   // Day Hong bo phim (Muc 1)
-#define PIN_LED2         5   // Day Vang bo phim (Muc 2)
-#define PIN_NUT_SW1      18  // Day Do bo phim (Nut nhan doi muc 1 -> 4)
-#define PIN_LED3         19  // Day Tim bo phim (Muc 3)
-#define PIN_LED4         21  // Day Xanh duong bo phim (Muc 4)
+#define PIN_LED1         4
+#define PIN_LED2         5
+#define PIN_NUT_SW1      18
+#define PIN_LED3         19
+#define PIN_LED4         21
 
-// 2. Cum 4 Kenh Relay (Kich muc LOW)
-#define PIN_RL_XADA      13  // IN1: Xa da 220V
-#define PIN_RL_BLOCK_PWR 14  // IN2: Nguon 220V bo cong suat loc
-#define PIN_RL_QUAT      16  // IN3: Quat dan lanh (COM3=+5V, NO3 -> day Vang F-FAN)
-#define PIN_RL_DEN       17  // IN4: Den khoang tu (COM4=GND, NO4 -> day Trang den LED)
+#define PIN_RL_XADA      13
+#define PIN_RL_BLOCK_PWR 14
+#define PIN_RL_QUAT      16
+#define PIN_RL_DEN       17
 
-// 3. Cum Tin hieu Tu & PWM Loc
-#define PIN_CONGTAC_CUA  22  // Cong tac cua tu (1 day vao G22, 1 day ve GND)
-#define PIN_HALL_QUAT    23  // Xung Hall quat (Day Tim F-FB + tro keo len 3.6k len 3V3)
-#define PIN_PWM_BLOCK    25  // Xung PWM dieu toc sang bo cong suat loc Inverter
+#define PIN_CONGTAC_CUA  22
+#define PIN_HALL_QUAT    23
+#define PIN_PWM_BLOCK    25
 
-// 4. Cum 4 Cam bien nhiet do NTC (Tro phan ap 3.6k len 3V3, dau chung ve GND)
-#define PIN_CB_XADA      32  // Cam bien Xa da (5k)
-#define PIN_CB_NGANMAT   33  // Cam bien Ngan lanh (10k)
-#define PIN_CB_NGANDA    34  // Cam bien Khoang da (2k)
-#define PIN_CB_MOITRUONG 35  // Cam bien Moi truong (2k)
+#define PIN_CB_XADA      32
+#define PIN_CB_NGANMAT   33
+#define PIN_CB_NGANDA    34
+#define PIN_CB_MOITRUONG 35
 
 const float R_PULLUP = 3600.0;
 const int PWM_FREQ_BLOCK = 1000;
@@ -104,7 +100,7 @@ void dieuKhienQuat(bool bat) {
 
 const char INDEX_HTML[] PROGMEM = R"rawliteral(
 <!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tủ Lạnh Toshiba ESP32</title>
+<title>Tu Lanh Toshiba ESP32</title>
 <style>
   body{font-family:sans-serif;background:#0f172a;color:#fff;margin:0;padding:12px}
   .card{background:#1e293b;padding:12px;border-radius:12px;margin-bottom:10px}
@@ -114,51 +110,51 @@ const char INDEX_HTML[] PROGMEM = R"rawliteral(
   button{width:100%;padding:11px;border:none;border-radius:8px;font-size:14px;font-weight:bold;color:#fff;background:#0284c7;margin-top:6px}
   .on{background:#16a34a} .off{background:#dc2626} .warn{background:#d97706}
 </style></head><body>
-  <h3 style="text-align:center;margin:0 0 10px 0;">TỦ LẠNH TOSHIBA INVERTER</h3>
+  <h3 style="text-align:center;margin:0 0 10px 0;">TU LANH TOSHIBA INVERTER</h3>
   <div class="card grid">
-    <div class="box">Ngăn Lạnh (10k)<div class="val" id="t2">--</div></div>
-    <div class="box">Khoang Đá (2k)<div class="val" id="t3">--</div></div>
-    <div class="box">Xả Đá (5k)<div class="val" id="t1">--</div></div>
-    <div class="box">Môi Trường (2k)<div class="val" id="t4">--</div></div>
+    <div class="box">Ngan Lanh (10k)<div class="val" id="t2">--</div></div>
+    <div class="box">Khoang Da (2k)<div class="val" id="t3">--</div></div>
+    <div class="box">Xa Da (5k)<div class="val" id="t1">--</div></div>
+    <div class="box">Moi Truong (2k)<div class="val" id="t4">--</div></div>
   </div>
   <div class="card">
-    <div>Chế độ: <b id="st" style="color:#4ade80;">--</b> | Mức lạnh: <b id="muc">--</b></div>
-    <div style="margin-top:6px;">Cửa tủ: <b id="cua">--</b> | Quạt: <b id="rpm">--</b></div>
-    <div style="margin-top:6px;">Lốc Inverter: <b id="loc">--</b></div>
+    <div>Che do: <b id="st" style="color:#4ade80;">--</b> | Muc lanh: <b id="muc">--</b></div>
+    <div style="margin-top:6px;">Cua tu: <b id="cua">--</b> | Quat: <b id="rpm">--</b></div>
+    <div style="margin-top:6px;">Loc Inverter: <b id="loc">--</b></div>
   </div>
   <div class="card">
-    <b>Điều Khiển Chính:</b>
-    <button onclick="cmd('muc',1)">Đổi Mức Lạnh (1 -> 4)</button>
+    <b>Dieu Khien Chinh:</b>
+    <button onclick="cmd('muc',1)">Doi Muc Lanh (1 -> 4)</button>
     <div class="grid">
-      <button class="on" onclick="cmd('auto',1)">Chạy Tự Động (Auto)</button>
-      <button class="warn" onclick="cmd('xada',1)">Ép Xả Đá (Auto)</button>
+      <button class="on" onclick="cmd('auto',1)">Chay Tu Dong (Auto)</button>
+      <button class="warn" onclick="cmd('xada',1)">Ep Xa Da (Auto)</button>
     </div>
   </div>
   <div class="card">
-    <b>Test Từng Thiết Bị (Chế Độ Tay):</b>
+    <b>Test Tung Thiet Bi (Che Do Tay):</b>
     <div class="grid">
-      <button class="on" onclick="cmd('testfan',1)">Bật Quạt (IN3)</button>
-      <button class="off" onclick="cmd('testfan',0)">Tắt Quạt</button>
-      <button class="on" onclick="cmd('testblock',80)">Test Lốc 80% (IN2)</button>
-      <button class="off" onclick="cmd('testblock',0)">Tắt Lốc</button>
-      <button class="warn" onclick="cmd('testxada',1)">Test Xả Đá (IN1)</button>
-      <button class="off" onclick="cmd('testxada',0)">Tắt Xả Đá</button>
+      <button class="on" onclick="cmd('testfan',1)">Bat Quat (IN3)</button>
+      <button class="off" onclick="cmd('testfan',0)">Tat Quat</button>
+      <button class="on" onclick="cmd('testblock',80)">Test Loc 80% (IN2)</button>
+      <button class="off" onclick="cmd('testblock',0)">Tat Loc</button>
+      <button class="warn" onclick="cmd('testxada',1)">Test Xa Da (IN1)</button>
+      <button class="off" onclick="cmd('testxada',0)">Tat Xa Da</button>
     </div>
-    <button style="background:#475569;margin-top:10px;" onclick="location.href='/update'">Cập Nhật Firmware Qua Wi-Fi (OTA)</button>
+    <button style="background:#475569;margin-top:10px;" onclick="location.href='/update'">Cap Nhat Firmware Qua Wi-Fi (OTA)</button>
   </div>
 <script>
   function cmd(k,v){ fetch('/cmd?'+k+'='+v).then(()=>load()); }
   function load(){
     fetch('/data').then(r=>r.json()).then(d=>{
-      document.getElementById('t1').innerText = d.t1 + ' °C';
-      document.getElementById('t2').innerText = d.t2 + ' °C';
-      document.getElementById('t3').innerText = d.t3 + ' °C';
-      document.getElementById('t4').innerText = d.t4 + ' °C';
-      document.getElementById('st').innerText = d.xada ? 'ĐANG XẢ ĐÁ' : (d.auto ? 'TỰ ĐỘNG' : 'TEST TAY');
-      document.getElementById('muc').innerText = 'Mức ' + d.muc + ' (' + d.target + '°C)';
-      document.getElementById('cua').innerText = d.cua ? 'ĐANG MỞ (Đèn Sáng)' : 'ĐÃ ĐÓNG';
-      document.getElementById('rpm').innerText = d.fan ? ('CHẠY (' + d.rpm + ' RPM)') : 'DỪNG';
-      document.getElementById('loc').innerText = d.loc > 0 ? ('CHẠY ' + d.loc + '%') : 'NGẮT';
+      document.getElementById('t1').innerText = d.t1 + ' C';
+      document.getElementById('t2').innerText = d.t2 + ' C';
+      document.getElementById('t3').innerText = d.t3 + ' C';
+      document.getElementById('t4').innerText = d.t4 + ' C';
+      document.getElementById('st').innerText = d.xada ? 'DANG XA DA' : (d.auto ? 'TU DONG' : 'TEST TAY');
+      document.getElementById('muc').innerText = 'Muc ' + d.muc + ' (' + d.target + 'C)';
+      document.getElementById('cua').innerText = d.cua ? 'DANG MO (Den Sang)' : 'DA DONG';
+      document.getElementById('rpm').innerText = d.fan ? ('CHAY (' + d.rpm + ' RPM)') : 'DUNG';
+      document.getElementById('loc').innerText = d.loc > 0 ? ('CHAY ' + d.loc + '%') : 'NGAT';
     });
   }
   setInterval(load, 1000); load();
@@ -238,3 +234,27 @@ void setup() {
   });
 
   server.on("/update", HTTP_GET, []() {
+    server.send(200, "text/html", "<body style='background:#0f172a;color:#fff;font-family:sans-serif;padding:20px'><h3>NAP FIRMWARE OTA</h3><form method='POST' action='/update' enctype='multipart/form-data'><input type='file' name='update' style='margin:15px 0'><br><button type='submit' style='padding:12px 24px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-size:16px'>Bat Dau Nap</button></form></body>");
+  });
+  server.on("/update", HTTP_POST, []() {
+    server.send(200, "text/plain", (Update.hasError()) ? "LOI NAP!" : "THANH CONG! DANG KHOI DONG LAI...");
+    delay(500);
+    ESP.restart();
+  }, []() {
+    HTTPUpload& upload = server.upload();
+    if (upload.status == UPLOAD_FILE_START) Update.begin(UPDATE_SIZE_UNKNOWN);
+    else if (upload.status == UPLOAD_FILE_WRITE) Update.write(upload.buf, upload.currentSize);
+    else if (upload.status == UPLOAD_FILE_END) Update.end(true);
+  });
+
+  server.begin();
+}
+
+void loop() {
+  server.handleClient();
+
+  tXaDa      = docNhietDo(PIN_CB_XADA, 5000.0, 3950.0);
+  tNganMat   = docNhietDo(PIN_CB_NGANMAT, 10000.0, 3950.0);
+  tNganDa    = docNhietDo(PIN_CB_NGANDA, 2000.0, 3950.0);
+  tMoiTruong = docNhietDo(PIN_CB_MOITRUONG, 2000.0, 3950.0);
+
