@@ -4,14 +4,15 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: arduino/setup-arduino-cli@v1
-      - run: |
+      - uses: actions/checkout@v5
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Compile ESP32
+        run: |
           arduino-cli core update-index --additional-urls https://github.io
           arduino-cli core install esp32:esp32 --additional-urls https://github.io
           mkdir -p build_out
           arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir build_out .
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: Toshiba_ESP32_Firmware
           path: build_out/*.bin
