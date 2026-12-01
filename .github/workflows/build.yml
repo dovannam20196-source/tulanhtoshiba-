@@ -6,11 +6,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: arduino/setup-arduino-cli@v1
+        with:
+          additional-urls: https://githubusercontent.com
       - name: Compile ESP32
         run: |
-          rm -rf ~/.arduino15
-          arduino-cli config init
-          arduino-cli config set board_manager.additional_urls https://github.io
           arduino-cli core update-index
           arduino-cli core install esp32:esp32
           mkdir -p build_out
