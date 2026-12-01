@@ -5,22 +5,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: arduino/setup-arduino-cli@v2
-      - name: Install ESP32 & Compile
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build with PlatformIO
         run: |
-          rm -rf ~/.arduino15
-          gh release download 3.1.1 -R espressif/arduino-esp32 -p package_esp32_index.json
-          arduino-cli core update-index --additional-urls file://$(pwd)/package_esp32_index.json
-          arduino-cli core install esp32:esp32@3.1.1 --additional-urls file://$(pwd)/package_esp32_index.json
-          INO_FILE=$(ls *.ino | head -n 1)
-          SKETCH_NAME="${INO_FILE%.ino}"
-          mkdir -p "$SKETCH_NAME" build_out
-          cp "$INO_FILE" "$SKETCH_NAME/"
-          arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir build_out "$SKETCH_NAME"
+          pip install -U platformio
+          mkdir -p src
+          cp *.ino src/main.cpp
+          cat << 'EOF' > platformio.ini
+          [env:esp32dev]
+          platform = espressif32
+          board = esp32dev
+          framework = arduino
+          EOF
+          pio run
       - uses: actions/upload-artifact@v5
         with:
           name: Toshiba_ESP32_Firmware
-          path: build_out/*.bin
+          path: .pio/build/esp32dev/firmware.bin
           
