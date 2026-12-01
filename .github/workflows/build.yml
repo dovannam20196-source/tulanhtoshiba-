@@ -10,7 +10,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 -m pip install -U platformio
+          python3 -m pip install -U platformio esptool
           mkdir -p src
           printf "[env:esp32dev]\nplatform = espressif32\nboard = esp32dev\nframework = arduino\n" > platformio.ini
           cat << 'EOF' > src/main.cpp
@@ -102,7 +102,7 @@ jobs:
           }
           EOF
           pio run
-          ESPTOOL=$(find ~/.platformio/packages -name "esptool.py" | head -n 1)
           BOOTAPP=$(find ~/.platformio/packages -name "boot_app0.bin" | head -n 1)
-          python3 "$ESPTOOL" --chip esp32 merge_bin -o merged-dout.bin --flash_mode dout --flash_size 4MB 0x1000 .pio/build/esp32dev/bootloader.bin 0x8000 .pio/build/esp32dev/partitions.bin 0xe000 "$BOOTAPP" 0x10000 .pio/build/esp32dev/firmware.bin
+          python3 -m esptool --chip esp32 merge-bin -o merged-dout.bin --flash-mode dout --flash-size 4MB 0x1000 .pio/build/esp32dev/bootloader.bin 0x8000 .pio/build/esp32dev/partitions.bin 0xe000 "$BOOTAPP" 0x10000 .pio/build/esp32dev/firmware.bin
+          gh release delete v1.0 -y -R ${{ github.repository }} || true
           
