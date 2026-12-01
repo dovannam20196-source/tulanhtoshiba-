@@ -9,7 +9,12 @@ jobs:
         run: |
           python3 -m pip install -U platformio
           mkdir -p src
-          cp *.ino src/main.cpp
+          INO_FILE=$(find . -maxdepth 3 -name "*.ino" | head -n 1)
+          if [ -z "$INO_FILE" ]; then
+            echo "KHONG TIM THAY FILE .INO NAO TRONG KHO!"
+            exit 1
+          fi
+          cp "$INO_FILE" src/main.cpp
           cat << 'EOF' > platformio.ini
           [env:esp32dev]
           platform = https://github.com
