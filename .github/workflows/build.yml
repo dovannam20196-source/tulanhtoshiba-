@@ -1,10 +1,14 @@
-name: Build ESP32 Firmware
+name: Build ESP32
 on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - name: Generate & Build ESP32
+      - name: Build & Publish BIN
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           python3 -m pip install -U platformio
           mkdir -p src
@@ -15,10 +19,8 @@ jobs:
           #include <Update.h>
           #include <Preferences.h>
           #include <math.h>
-
           const char* AP_SSID = "TuLanh_Toshiba_Inverter";
           const char* AP_PASS = "88888888";
-
           #define PIN_LED1 4
           #define PIN_LED2 5
           #define PIN_NUT_SW1 18
@@ -35,22 +37,17 @@ jobs:
           #define PIN_CB_NGANMAT 33
           #define PIN_CB_NGANDA 34
           #define PIN_CB_MOITRUONG 35
-
           const float NGAT_MAT[] = {0, 6.0, 5.0, 4.0, 3.0};
           const float CHAY_MAT[] = {0, 8.5, 7.5, 6.5, 5.5};
           const float NGAT_DA[]  = {0, -16.0, -18.0, -20.0, -22.0};
-
           float tXaDa = 0, tNganMat = 0, tNganDa = 0, tMoiTruong = 0;
           int mucNhiet = 2, tocDoLocPct = 0, fanRPM = 0;
           bool cheDoAuto = true, dangXaDa = false, locDangChay = false, quatDangChay = false, cuaMo = false;
           unsigned long tongGioChayLoc = 0, lastCheckLoc = 0, batDauXaDa = 0, thoiDiemTatLoc = 0, lastHallCalc = 0;
           volatile unsigned long xungHall = 0;
-
           WebServer server(80);
           Preferences prefs;
-
           void IRAM_ATTR ngatHall() { xungHall++; }
-
           float docNhietDo(int pin, float r25) {
             long tong = 0;
             for (int i = 0; i < 20; i++) { tong += analogRead(pin); delayMicroseconds(200); }
@@ -59,14 +56,12 @@ jobs:
             float rNTC = 3600.0 * (adc / (4095.0 - adc));
             return (1.0 / (log(rNTC / r25) / 3950.0 + 1.0 / 298.15)) - 273.15;
           }
-
           void capNhatLed() {
             digitalWrite(PIN_LED1, mucNhiet == 1 ? HIGH : LOW);
             digitalWrite(PIN_LED2, mucNhiet == 2 ? HIGH : LOW);
             digitalWrite(PIN_LED3, mucNhiet == 3 ? HIGH : LOW);
             digitalWrite(PIN_LED4, mucNhiet == 4 ? HIGH : LOW);
           }
-
           void dieuKhienLoc(int pct, bool epTest) {
             tocDoLocPct = pct;
             if (pct > 0) {
@@ -81,12 +76,7 @@ jobs:
               digitalWrite(PIN_RL_BLOCK_PWR, HIGH);
             }
           }
-
-          void dieuKhienQuat(bool bat) {
-            quatDangChay = bat;
-            digitalWrite(PIN_RL_QUAT, bat ? LOW : HIGH);
-          }
-
+          void dieuKhienQuat(bool bat) { quatDangChay = bat; digitalWrite(PIN_RL_QUAT, bat ? LOW : HIGH); }
           String getWebPage() {
             String s = "<!DOCTYPE html><html><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'>";
             s += "<style>body{font-family:sans-serif;background:#0f172a;color:#fff;padding:12px}.card{background:#1e293b;padding:12px;border-radius:10px;margin-bottom:10px}";
@@ -108,7 +98,6 @@ jobs:
             s += "rpm.innerText=d.fan?('CHAY '+d.rpm+' RPM'):'DUNG';loc.innerText=d.loc>0?('CHAY '+d.loc+'%'):'NGAT';});}setInterval(load,1000);load();</script></body></html>";
             return s;
           }
-
           void setup() {
             prefs.begin("toshiba", false);
             mucNhiet = prefs.getInt("muc", 2);
@@ -151,7 +140,6 @@ jobs:
             });
             server.begin();
           }
-
           void loop() {
             server.handleClient();
             tXaDa = docNhietDo(PIN_CB_XADA, 5000.0);
