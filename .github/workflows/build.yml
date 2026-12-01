@@ -106,7 +106,7 @@ jobs:
             }
           }
           EOF
-          pio run
+          pio run -t mergebin
           gh release delete v1.0 -y -R ${{ github.repository }} || true
-          gh release create v1.0 .pio/build/esp32dev/firmware.bin --title "Firmware Toshiba" -R ${{ github.repository }}
+          gh release create v1.0 .pio/build/esp32dev/merged-firmware.bin --title "Firmware Toshiba Full 0x0" -R ${{ github.repository }}
           
