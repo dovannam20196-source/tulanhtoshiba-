@@ -10,7 +10,8 @@ jobs:
           python3 -m pip install -U platformio
           mkdir -p src
           CODE_FILE=$(grep -rl "WiFi.h" . --exclude-dir=.git --exclude-dir=.github | head -n 1)
-          cp "$CODE_FILE" src/main.cpp
+          echo '#include <Arduino.h>' > src/main.cpp
+          cat "$CODE_FILE" >> src/main.cpp
           printf "[env:esp32dev]\nplatform = espressif32\nboard = esp32dev\nframework = arduino\n" > platformio.ini
           pio run
       - uses: actions/upload-artifact@v5
