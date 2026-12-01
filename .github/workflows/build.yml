@@ -14,8 +14,11 @@ jobs:
           gh release download 3.1.1 -R espressif/arduino-esp32 -p package_esp32_index.json
           arduino-cli core update-index --additional-urls file://$(pwd)/package_esp32_index.json
           arduino-cli core install esp32:esp32@3.1.1 --additional-urls file://$(pwd)/package_esp32_index.json
-          mkdir -p build_out
-          arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir build_out .
+          INO_FILE=$(ls *.ino | head -n 1)
+          SKETCH_NAME="${INO_FILE%.ino}"
+          mkdir -p "$SKETCH_NAME" build_out
+          cp "$INO_FILE" "$SKETCH_NAME/"
+          arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir build_out "$SKETCH_NAME"
       - uses: actions/upload-artifact@v5
         with:
           name: Toshiba_ESP32_Firmware
