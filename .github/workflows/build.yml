@@ -61,9 +61,14 @@ jobs:
             else { if (locDangChay) thoiDiemTatLoc=millis(); locDangChay=false; ledcWrite(PIN_PWM_BLOCK,0); digitalWrite(PIN_RL_BLOCK_PWR,HIGH); }
           }
           void dieuKhienQuat(bool b) { quatDangChay = b; digitalWrite(PIN_RL_QUAT, b ? LOW : HIGH); }
-          String web() {
-            String s = "<!DOCTYPE html><html><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{font-family:sans-serif;background:#0f172a;color:#fff;padding:10px}.c{background:#1e293b;padding:10px;border-radius:10px;margin-bottom:8px}.g{display:grid;grid-template-columns:1fr 1fr;gap:6px}.b{background:#334155;padding:8px;border-radius:8px;text-align:center}.v{font-size:18px;font-weight:bold;color:#38bdf8}button{width:100%;padding:10px;border:none;border-radius:8px;font-weight:bold;color:#fff;background:#0284c7;margin-top:5px}.on{background:#16a34a}.off{background:#dc2626}.w{background:#d97706}</style></head><body><h3 style='text-align:center;margin:0 0 8px'>TOSHIBA INVERTER</h3><div class='c g'><div class='b'>Lanh<div class='v' id='t2'>--</div></div><div class='b'>Da<div class='v' id='t3'>--</div></div><div class='b'>Xa Da<div class='v' id='t1'>--</div></div><div class='b'>Moi Truong<div class='v' id='t4'>--</div></div></div><div class='c'>Che do: <b id='st'>--</b> | Muc: <b id='muc'>--</b><br>Cua: <b id='cua'>--</b> | Quat: <b id='rpm'>--</b> | Loc: <b id='loc'>--</b></div><div class='c'><button onclick=\"cmd('muc',1)\">Doi Muc (1-4)</button><div class='g'><button class='on' onclick=\"cmd('auto',1)\">Auto</button><button class='w' onclick=\"cmd('xada',1)\">Ep Xa Da</button><button class='on' onclick=\"cmd('testfan',1)\">Bat Quat</button><button class='off' onclick=\"cmd('testfan',0)\">Tat Quat</button><button class='on' onclick=\"cmd('testblock',80)\">Test Loc 80%</button><button class='off' onclick=\"cmd('testblock',0)\">Tat Loc</button><button class='w' onclick=\"cmd('testxada',1)\">Bat Xa Da</button><button class='off' onclick=\"cmd('testxada',0)\">Tat Xa Da</button></div><button style='background:#475569' onclick=\"location.href='/update'\">Nap OTA</button></div><script>function cmd(k,v){fetch('/cmd?'+k+'='+v).then(()=>load());}function load(){fetch('/data').then(r=>r.json()).then(d=>{t1.innerText=d.t1+' C';t2.innerText=d.t2+' C';t3.innerText=d.t3+' C';t4.innerText=d.t4+' C';st.innerText=d.xada?'XA DA':(d.auto?'AUTO':'TEST');muc.innerText='Muc '+d.muc;cua.innerText=d.cua?'MO':'DONG';rpm.innerText=d.fan?(d.rpm+' RPM'):'DUNG';loc.innerText=d.loc>0?(d.loc+'%'):'NGAT';});}setInterval(load,1000);load();</script></body></html>";
-            return s;
+          void handleRoot() {
+            String s = "<!DOCTYPE html><html><head><meta charset=UTF-8><meta name=viewport content=width=device-width,initial-scale=1>";
+            s += "<style>body{font-family:sans-serif;background:#0f172a;color:#fff;padding:10px}.c{background:#1e293b;padding:10px;border-radius:10px;margin-bottom:8px}.g{display:grid;grid-template-columns:1fr 1fr;gap:6px}.b{background:#334155;padding:8px;border-radius:8px;text-align:center}.v{font-size:18px;font-weight:bold;color:#38bdf8}button{width:100%;padding:10px;border:none;border-radius:8px;font-weight:bold;color:#fff;background:#0284c7;margin-top:5px}.on{background:#16a34a}.off{background:#dc2626}.w{background:#d97706}</style></head><body>";
+            s += "<h3 style=text-align:center>TOSHIBA INVERTER</h3><div class='c g'><div class=b>Lanh<div class=v id=t2>--</div></div><div class=b>Da<div class=v id=t3>--</div></div><div class=b>Xa Da<div class=v id=t1>--</div></div><div class=b>Moi Truong<div class=v id=t4>--</div></div></div>";
+            s += "<div class=c>Che do: <b id=st>--</b> | Muc: <b id=muc>--</b><br>Cua: <b id=cua>--</b> | Quat: <b id=rpm>--</b> | Loc: <b id=loc>--</b></div>";
+            s += "<div class=c><button onclick=cmd('muc',1)>Doi Muc (1-4)</button><div class=g><button class=on onclick=cmd('auto',1)>Auto</button><button class=w onclick=cmd('xada',1)>Ep Xa Da</button><button class=on onclick=cmd('testfan',1)>Bat Quat</button><button class=off onclick=cmd('testfan',0)>Tat Quat</button><button class=on onclick=cmd('testblock',80)>Test Loc 80%</button><button class=off onclick=cmd('testblock',0)>Tat Loc</button><button class=w onclick=cmd('testxada',1)>Bat Xa Da</button><button class=off onclick=cmd('testxada',0)>Tat Xa Da</button></div><button style=background:#475569 onclick=location.href='/update'>Nap OTA</button></div>";
+            s += "<script>function cmd(k,v){fetch('/cmd?'+k+'='+v).then(()=>load());}function load(){fetch('/data').then(r=>r.json()).then(d=>{t1.innerText=d.t1+' C';t2.innerText=d.t2+' C';t3.innerText=d.t3+' C';t4.innerText=d.t4+' C';st.innerText=d.xada?'XA DA':(d.auto?'AUTO':'TEST');muc.innerText='Muc '+d.muc;cua.innerText=d.cua?'MO':'DONG';rpm.innerText=d.fan?(d.rpm+' RPM'):'DUNG';loc.innerText=d.loc>0?(d.loc+'%'):'NGAT';});}setInterval(load,1000);load();</script></body></html>";
+            server.send(200, "text/html", s);
           }
           void setup() {
             prefs.begin("toshiba", false); mucNhiet = prefs.getInt("muc", 2); if (mucNhiet<1||mucNhiet>4) mucNhiet=2;
@@ -74,7 +79,7 @@ jobs:
             ledcAttach(PIN_PWM_BLOCK,PWM_FREQ_BLOCK,PWM_RES); ledcWrite(PIN_PWM_BLOCK,0);
             pinMode(PIN_HALL_QUAT,INPUT_PULLUP); attachInterrupt(digitalPinToInterrupt(PIN_HALL_QUAT),ngatHall,FALLING);
             WiFi.mode(WIFI_AP); WiFi.softAP(AP_SSID,AP_PASS);
-            server.on("/",[](){server.send(200,"text/html",web());});
+            server.on("/", handleRoot);
             server.on("/data",[](){server.send(200,"application/json","{\"t1\":"+String(tXaDa,1)+",\"t2\":"+String(tNganMat,1)+",\"t3\":"+String(tNganDa,1)+",\"t4\":"+String(tMoiTruong,1)+",\"xada\":"+(dangXaDa?1:0)+",\"auto\":"+(cheDoAuto?1:0)+",\"muc\":"+mucNhiet+",\"cua\":"+(cuaMo?1:0)+",\"fan\":"+(quatDangChay?1:0)+",\"rpm\":"+fanRPM+",\"loc\":"+tocDoLocPct+"}");});
             server.on("/cmd",[](){
               if(server.hasArg("muc")){mucNhiet=(mucNhiet%4)+1;prefs.putInt("muc",mucNhiet);capNhatLed();}
@@ -85,7 +90,7 @@ jobs:
               if(server.hasArg("testxada")){cheDoAuto=false;dangXaDa=(server.arg("testxada").toInt()==1);digitalWrite(PIN_RL_XADA,dangXaDa?LOW:HIGH);}
               server.send(200,"text/plain","OK");
             });
-            server.on("/update",HTTP_GET,[](){server.send(200,"text/html","<form method='POST' action='/update' enctype='multipart/form-data'><input type='file' name='update'><button>Nap</button></form>");});
+            server.on("/update",HTTP_GET,[](){server.send(200,"text/html","<form method=POST action=/update enctype=multipart/form-data><input type=file name=update><button>Nap</button></form>");});
             server.on("/update",HTTP_POST,[](){server.send(200,"text/plain",Update.hasError()?"LOI":"OK");delay(500);ESP.restart();},[](){HTTPUpload& u=server.upload();if(u.status==UPLOAD_FILE_START)Update.begin(UPDATE_SIZE_UNKNOWN);else if(u.status==UPLOAD_FILE_WRITE)Update.write(u.buf,u.currentSize);else if(u.status==UPLOAD_FILE_END)Update.end(true);});
             server.begin();
           }
