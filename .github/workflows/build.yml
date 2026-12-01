@@ -11,9 +11,13 @@ jobs:
           mkdir -p src
           CODE_FILE=$(grep -rl "WiFi.h" . --exclude-dir=.git --exclude-dir=.github | head -n 1)
           echo '#include <Arduino.h>' > src/main.cpp
-          sed 's/dieuKhienLoc(\([^,)]*\))/dieuKhienLoc(\1, false)/g' "$CODE_FILE" >> src/main.cpp
+          cat "$CODE_FILE" >> src/main.cpp
+          sed -i 's/dieuKhienLoc(0);/dieuKhienLoc(0, false);/g' src/main.cpp
+          sed -i 's/65);/65, false);/g' src/main.cpp
+          sed -i 's/ledcAttach(PIN_PWM_BLOCK, PWM_FREQ_BLOCK, PWM_RES);/ledcSetup(0, PWM_FREQ_BLOCK, PWM_RES); ledcAttachPin(PIN_PWM_BLOCK, 0);/g' src/main.cpp
+          sed -i 's/ledcWrite(PIN_PWM_BLOCK,/ledcWrite(0,/g' src/main.cpp
           printf "[env:esp32dev]\nplatform = espressif32\nboard = esp32dev\nframework = arduino\n" > platformio.ini
-          pio run 2>&1 | grep -i "error:" || pio run
+          pio run
       - uses: actions/upload-artifact@v5
         with:
           name: Toshiba_ESP32_Firmware
