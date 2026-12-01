@@ -5,17 +5,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
       - name: Build with PlatformIO
         run: |
-          pip install -U platformio
+          python3 -m pip install -U platformio
           mkdir -p src
           cp *.ino src/main.cpp
           cat << 'EOF' > platformio.ini
           [env:esp32dev]
-          platform = espressif32
+          platform = https://github.com
           board = esp32dev
           framework = arduino
           EOF
