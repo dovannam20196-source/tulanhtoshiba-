@@ -10,17 +10,8 @@ jobs:
           python3 -m pip install -U platformio
           mkdir -p src
           CODE_FILE=$(grep -rl "WiFi.h" . --exclude-dir=.git --exclude-dir=.github | head -n 1)
-          if [ -z "$CODE_FILE" ]; then
-            echo "KHONG TIM THAY CODE C++ TRONG KHO!"
-            exit 1
-          fi
           cp "$CODE_FILE" src/main.cpp
-          cat << 'EOF' > platformio.ini
-          [env:esp32dev]
-          platform = https://github.com
-          board = esp32dev
-          framework = arduino
-          EOF
+          printf "[env:esp32dev]\nplatform = espressif32\nboard = esp32dev\nframework = arduino\n" > platformio.ini
           pio run
       - uses: actions/upload-artifact@v5
         with:
