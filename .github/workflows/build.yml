@@ -57,8 +57,8 @@ jobs:
           void capNhatLed() { digitalWrite(PIN_LED1, mucNhiet==1); digitalWrite(PIN_LED2, mucNhiet==2); digitalWrite(PIN_LED3, mucNhiet==3); digitalWrite(PIN_LED4, mucNhiet==4); }
           void dieuKhienLoc(int pct, bool ep) {
             tocDoLocPct = pct;
-            if (pct > 0) { if (!ep && !locDangChay && (millis()-thoiDiemTatLoc<180000) && thoiDiemTatLoc!=0) return; locDangChay=true; digitalWrite(PIN_RL_BLOCK_PWR,LOW); ledcWrite(0,map(pct,0,100,0,255)); }
-            else { if (locDangChay) thoiDiemTatLoc=millis(); locDangChay=false; ledcWrite(0,0); digitalWrite(PIN_RL_BLOCK_PWR,HIGH); }
+            if (pct > 0) { if (!ep && !locDangChay && (millis()-thoiDiemTatLoc<180000) && thoiDiemTatLoc!=0) return; locDangChay=true; digitalWrite(PIN_RL_BLOCK_PWR,LOW); ledcWrite(PIN_PWM_BLOCK,map(pct,0,100,0,255)); }
+            else { if (locDangChay) thoiDiemTatLoc=millis(); locDangChay=false; ledcWrite(PIN_PWM_BLOCK,0); digitalWrite(PIN_RL_BLOCK_PWR,HIGH); }
           }
           void dieuKhienQuat(bool b) { quatDangChay = b; digitalWrite(PIN_RL_QUAT, b ? LOW : HIGH); }
           String web() {
@@ -71,7 +71,7 @@ jobs:
             pinMode(PIN_RL_QUAT,OUTPUT); digitalWrite(PIN_RL_QUAT,HIGH); pinMode(PIN_RL_DEN,OUTPUT); digitalWrite(PIN_RL_DEN,HIGH);
             pinMode(PIN_NUT_SW1,INPUT_PULLUP); pinMode(PIN_CONGTAC_CUA,INPUT_PULLUP);
             pinMode(PIN_LED1,OUTPUT); pinMode(PIN_LED2,OUTPUT); pinMode(PIN_LED3,OUTPUT); pinMode(PIN_LED4,OUTPUT); capNhatLed();
-            ledcSetup(0,PWM_FREQ_BLOCK,PWM_RES); ledcAttachPin(PIN_PWM_BLOCK,0); ledcWrite(0,0);
+            ledcAttach(PIN_PWM_BLOCK,PWM_FREQ_BLOCK,PWM_RES); ledcWrite(PIN_PWM_BLOCK,0);
             pinMode(PIN_HALL_QUAT,INPUT_PULLUP); attachInterrupt(digitalPinToInterrupt(PIN_HALL_QUAT),ngatHall,FALLING);
             WiFi.mode(WIFI_AP); WiFi.softAP(AP_SSID,AP_PASS);
             server.on("/",[](){server.send(200,"text/html",web());});
