@@ -6,9 +6,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Build & Release
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Build
         run: |
           python3 -m pip install -U platformio esptool
           mkdir -p src
@@ -62,7 +60,7 @@ jobs:
           }
           void dieuKhienQuat(bool b) { quatDangChay = b; digitalWrite(PIN_RL_QUAT, b ? LOW : HIGH); }
           void handleRoot() {
-            String s = "<!DOCTYPE html><html><head><meta charset=UTF-8><meta name=viewport content=width=device-width,initial-scale=1><style>body{font-family:sans-serif;background:#0f172a;color:#fff;padding:10px}.c{background:#1e293b;padding:10px;border-radius:10px;margin-bottom:8px}.g{display:grid;grid-template-columns:1fr 1fr;gap:6px}.b{background:#334155;padding:8px;border-radius:8px;text-align:center}.v{font-size:18px;font-weight:bold;color:#38bdf8}button{width:100%;padding:10px;border:none;border-radius:8px;font-weight:bold;color:#fff;background:#0284c7;margin-top:5px}.on{background:#16a34a}.off{background:#dc2626}.w{background:#d97706}</style></head><body><h3 style=text-align:center>TOSHIBA INVERTER</h3><div class='c g'><div class=b>Lanh<div class=v id=t2>--</div></div><div class=b>Da<div class=v id=t3>--</div></div><div class=b>Xa Da<div class=v id=t1>--</div></div><div class=b>Moi Truong<div class=v id=t4>--</div></div></div><div class=c>Che do: <b id=st>--</b> | Muc: <b id=muc>--</b><br>Cua: <b id=cua>--</b> | Quat: <b id=rpm>--</b> | Loc: <b id=loc>--</b></div><div class=c><button onclick=cmd('muc',1)>Doi Muc (1-4)</button><div class=g><button class=on onclick=cmd('auto',1)>Auto</button><button class=w onclick=cmd('xada',1)>Ep Xa Da</button><button class=on onclick=cmd('testfan',1)>Bat Quat</button><button class=off onclick=cmd('testfan',0)>Tat Quat</button><button class=on onclick=cmd('testblock',80)>Test Loc 80%</button><button class=off onclick=cmd('testblock',0)>Tat Loc</button><button class=w onclick=cmd('testxada',1)>Bat Xa Da</button><button class=off onclick=cmd('testxada',0)>Tat Xa Da</button></div><button style=background:#475569 onclick=location.href='/update'>Nap OTA</button></div><script>function cmd(k,v){fetch('/cmd?'+k+'='+v).then(()=>load());}function load(){fetch('/data').then(r=>r.json()).then(d=>{t1.innerText=d.t1+' C';t2.innerText=d.t2+' C';t3.innerText=d.t3+' C';t4.innerText=d.t4+' C';st.innerText=d.xada?'XA DA':(d.auto?'AUTO':'TEST');muc.innerText='Muc '+d.muc;cua.innerText=d.cua?'MO':'DONG';rpm.innerText=d.fan?(d.rpm+' RPM'):'DUNG';loc.innerText=d.loc>0?(d.loc+'%'):'NGAT';});}setInterval(load,1000);load();</script></body></html>";
+            String s = "<!DOCTYPE html><html><head><meta charset=UTF-8><meta name=viewport content=width=device-width,initial-scale=1><style>body{font-family:sans-serif;background:#0f172a;color:#fff;padding:10px}.c{background:#1e293b;padding:10px;border-radius:10px;margin-bottom:8px}.g{display:grid;grid-template-columns:1fr 1fr;gap:6px}.b{background:#334155;padding:8px;border-radius:8px;text-align:center}.v{font-size:18px;font-weight:bold;color:#38bdf8}button{width:100%;padding:10px;border:none;border-radius:8px;font-weight:bold;color:#fff;background:#0284c7;margin-top:5px}.on{background:#16a34a}.off{background:#dc2626}.w{background:#d97706}</style></head><body><h3>TOSHIBA INVERTER</h3><div class='c g'><div class=b>Lanh<div class=v id=t2>--</div></div><div class=b>Da<div class=v id=t3>--</div></div><div class=b>Xa Da<div class=v id=t1>--</div></div><div class=b>Moi Truong<div class=v id=t4>--</div></div></div><div class=c>Che do: <b id=st>--</b> | Muc: <b id=muc>--</b><br>Cua: <b id=cua>--</b> | Quat: <b id=rpm>--</b> | Loc: <b id=loc>--</b></div><div class=c><button onclick=cmd('muc',1)>Doi Muc (1-4)</button><div class=g><button class=on onclick=cmd('auto',1)>Auto</button><button class=w onclick=cmd('xada',1)>Ep Xa Da</button><button class=on onclick=cmd('testfan',1)>Bat Quat</button><button class=off onclick=cmd('testfan',0)>Tat Quat</button><button class=on onclick=cmd('testblock',80)>Test Loc 80%</button><button class=off onclick=cmd('testblock',0)>Tat Loc</button><button class=w onclick=cmd('testxada',1)>Bat Xa Da</button><button class=off onclick=cmd('testxada',0)>Tat Xa Da</button></div><button style=background:#475569 onclick=location.href='/update'>Nap OTA</button></div><script>function cmd(k,v){fetch('/cmd?'+k+'='+v).then(()=>load());}function load(){fetch('/data').then(r=>r.json()).then(d=>{t1.innerText=d.t1+' C';t2.innerText=d.t2+' C';t3.innerText=d.t3+' C';t4.innerText=d.t4+' C';st.innerText=d.xada?'XA DA':(d.auto?'AUTO':'TEST');muc.innerText='Muc '+d.muc;cua.innerText=d.cua?'MO':'DONG';rpm.innerText=d.fan?(d.rpm+' RPM'):'DUNG';loc.innerText=d.loc>0?(d.loc+'%'):'NGAT';});}setInterval(load,1000);load();</script></body></html>";
             server.send(200, "text/html", s);
           }
           void setup() {
@@ -103,6 +101,8 @@ jobs:
           EOF
           pio run
           BOOTAPP=$(find ~/.platformio/packages -name "boot_app0.bin" | head -n 1)
-          python3 -m esptool --chip esp32 merge-bin -o merged-dout.bin --flash-mode dout --flash-size 4MB 0x1000 .pio/build/esp32dev/bootloader.bin 0x8000 .pio/build/esp32dev/partitions.bin 0xe000 "$BOOTAPP" 0x10000 .pio/build/esp32dev/firmware.bin
-          gh release delete v1.0 -y -R ${{ github.repository }} || true
+          python3 -m esptool --chip esp32 merge-bin -o merged.bin --flash-mode dout --flash-size 4MB 0x1000 .pio/build/esp32dev/bootloader.bin 0x8000 .pio/build/esp32dev/partitions.bin 0xe000 "$BOOTAPP" 0x10000 .pio/build/esp32dev/firmware.bin
+      - name: Upload
+        env:
+          GH_TOKEN: ${{ github.token }}
           
