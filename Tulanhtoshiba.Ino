@@ -50,13 +50,13 @@ float docNhietDo(int pin, float r25) {
 }
 
 void capNhatLed() {
-  digitalWrite(PIN_LED1, mucNhiet == 1);
-  digitalWrite(PIN_LED2, mucNhiet == 2);
-  digitalWrite(PIN_LED3, mucNhiet == 3);
-  digitalWrite(PIN_LED4, mucNhiet == 4);
+  digitalWrite(PIN_LED1, mucNhiet == 1 ? HIGH : LOW);
+  digitalWrite(PIN_LED2, mucNhiet == 2 ? HIGH : LOW);
+  digitalWrite(PIN_LED3, mucNhiet == 3 ? HIGH : LOW);
+  digitalWrite(PIN_LED4, mucNhiet == 4 ? HIGH : LOW);
 }
 
-void dieuKhienLoc(int pct, bool epTest = false) {
+void dieuKhienLoc(int pct, bool epTest) {
   tocDoLocPct = pct;
   if (pct > 0) {
     if (!epTest && !locDangChay && (millis() - thoiDiemTatLoc < 180000) && thoiDiemTatLoc != 0) return;
@@ -76,15 +76,27 @@ void dieuKhienQuat(bool bat) {
   digitalWrite(PIN_RL_QUAT, bat ? LOW : HIGH);
 }
 
-const char INDEX_HTML[] PROGMEM = R"rawliteral(
-<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>body{font-family:sans-serif;background:#0f172a;color:#fff;padding:12px}.card{background:#1e293b;padding:12px;border-radius:10px;margin-bottom:10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.box{background:#334155;padding:8px;border-radius:8px;text-align:center}.val{font-size:19px;font-weight:bold;color:#38bdf8}button{width:100%;padding:10px;border:none;border-radius:8px;font-weight:bold;color:#fff;background:#0284c7;margin-top:6px}.on{background:#16a34a}.off{background:#dc2626}.warn{background:#d97706}</style></head><body>
-<h3 style="text-align:center;margin:0 0 10px">TU LANH TOSHIBA INVERTER</h3>
-<div class="card grid"><div class="box">Ngan Lanh<div class="val" id="t2">--</div></div><div class="box">Khoang Da<div class="val" id="t3">--</div></div><div class="box">Xa Da<div class="val" id="t1">--</div></div><div class="box">Moi Truong<div class="val" id="t4">--</div></div></div>
-<div class="card"><div>Che do: <b id="st">--</b> | Muc: <b id="muc">--</b></div><div>Cua: <b id="cua">--</b> | Quat: <b id="rpm">--</b></div><div>Loc: <b id="loc">--</b></div></div>
-<div class="card"><button onclick="cmd('muc',1)">Doi Muc Lanh (1-4)</button><div class="grid"><button class="on" onclick="cmd('auto',1)">Chay Tu Dong</button><button class="warn" onclick="cmd('xada',1)">Ep Xa Da</button><button class="on" onclick="cmd('testfan',1)">Bat Quat</button><button class="off" onclick="cmd('testfan',0)">Tat Quat</button><button class="on" onclick="cmd('testblock',80)">Test Loc 80%</button><button class="off" onclick="cmd('testblock',0)">Tat Loc</button><button class="warn" onclick="cmd('testxada',1)">Bat Xa Da</button><button class="off" onclick="cmd('testxada',0)">Tat Xa Da</button></div><button style="background:#475569" onclick="location.href='/update'">Nap Firmware OTA</button></div>
-<script>function cmd(k,v){fetch('/cmd?'+k+'='+v).then(()=>load());}function load(){fetch('/data').then(r=>r.json()).then(d=>{t1.innerText=d.t1+' C';t2.innerText=d.t2+' C';t3.innerText=d.t3+' C';t4.innerText=d.t4+' C';st.innerText=d.xada?'XA DA':(d.auto?'TU DONG':'TEST TAY');muc.innerText='Muc '+d.muc;cua.innerText=d.cua?'MO (Den Sang)':'DONG';rpm.innerText=d.fan?('CHAY '+d.rpm+' RPM'):'DUNG';loc.innerText=d.loc>0?('CHAY '+d.loc+'%'):'NGAT';});}setInterval(load,1000);load();</script></body></html>
-)rawliteral";
+String getWebPage() {
+  String s = "<!DOCTYPE html><html><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'>";
+  s += "<style>body{font-family:sans-serif;background:#0f172a;color:#fff;padding:12px}.card{background:#1e293b;padding:12px;border-radius:10px;margin-bottom:10px}";
+  s += ".grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.box{background:#334155;padding:8px;border-radius:8px;text-align:center}.val{font-size:19px;font-weight:bold;color:#38bdf8}";
+  s += "button{width:100%;padding:10px;border:none;border-radius:8px;font-weight:bold;color:#fff;background:#0284c7;margin-top:6px}.on{background:#16a34a}.off{background:#dc2626}.warn{background:#d97706}</style></head><body>";
+  s += "<h3 style='text-align:center;margin:0 0 10px'>TU LANH TOSHIBA INVERTER</h3>";
+  s += "<div class='card grid'><div class='box'>Ngan Lanh<div class='val' id='t2'>--</div></div><div class='box'>Khoang Da<div class='val' id='t3'>--</div></div>";
+  s += "<div class='box'>Xa Da<div class='val' id='t1'>--</div></div><div class='box'>Moi Truong<div class='val' id='t4'>--</div></div></div>";
+  s += "<div class='card'><div>Che do: <b id='st'>--</b> | Muc: <b id='muc'>--</b></div><div>Cua: <b id='cua'>--</b> | Quat: <b id='rpm'>--</b></div><div>Loc: <b id='loc'>--</b></div></div>";
+  s += "<div class='card'><button onclick=\"cmd('muc',1)\">Doi Muc Lanh (1-4)</button><div class='grid'>";
+  s += "<button class='on' onclick=\"cmd('auto',1)\">Chay Tu Dong</button><button class='warn' onclick=\"cmd('xada',1)\">Ep Xa Da</button>";
+  s += "<button class='on' onclick=\"cmd('testfan',1)\">Bat Quat</button><button class='off' onclick=\"cmd('testfan',0)\">Tat Quat</button>";
+  s += "<button class='on' onclick=\"cmd('testblock',80)\">Test Loc 80%</button><button class='off' onclick=\"cmd('testblock',0)\">Tat Loc</button>";
+  s += "<button class='warn' onclick=\"cmd('testxada',1)\">Bat Xa Da</button><button class='off' onclick=\"cmd('testxada',0)\">Tat Xa Da</button></div>";
+  s += "<button style='background:#475569' onclick=\"location.href='/update'\">Nap Firmware OTA</button></div>";
+  s += "<script>function cmd(k,v){fetch('/cmd?'+k+'='+v).then(()=>load());}";
+  s += "function load(){fetch('/data').then(r=>r.json()).then(d=>{t1.innerText=d.t1+' C';t2.innerText=d.t2+' C';t3.innerText=d.t3+' C';t4.innerText=d.t4+' C';";
+  s += "st.innerText=d.xada?'XA DA':(d.auto?'TU DONG':'TEST TAY');muc.innerText='Muc '+d.muc;cua.innerText=d.cua?'MO (Den Sang)':'DONG';";
+  s += "rpm.innerText=d.fan?('CHAY '+d.rpm+' RPM'):'DUNG';loc.innerText=d.loc>0?('CHAY '+d.loc+'%'):'NGAT';});}setInterval(load,1000);load();</script></body></html>";
+  return s;
+}
 
 void setup() {
   prefs.begin("toshiba", false);
@@ -105,7 +117,7 @@ void setup() {
   attachInterrupt(digitalPinToInterrupt(PIN_HALL_QUAT), ngatHall, FALLING);
   WiFi.mode(WIFI_AP);
   WiFi.softAP(AP_SSID, AP_PASS);
-  server.on("/", []() { server.send_P(200, "text/html", INDEX_HTML); });
+  server.on("/", []() { server.send(200, "text/html", getWebPage()); });
   server.on("/data", []() {
     String j = "{\"t1\":" + String(tXaDa,1) + ",\"t2\":" + String(tNganMat,1) + ",\"t3\":" + String(tNganDa,1) + ",\"t4\":" + String(tMoiTruong,1) + ",\"xada\":" + String(dangXaDa?1:0) + ",\"auto\":" + String(cheDoAuto?1:0) + ",\"muc\":" + String(mucNhiet) + ",\"cua\":" + String(cuaMo?1:0) + ",\"fan\":" + String(quatDangChay?1:0) + ",\"rpm\":" + String(fanRPM) + ",\"loc\":" + String(tocDoLocPct) + "}";
     server.send(200, "application/json", j);
@@ -113,7 +125,7 @@ void setup() {
   server.on("/cmd", []() {
     if (server.hasArg("muc")) { mucNhiet = (mucNhiet % 4) + 1; prefs.putInt("muc", mucNhiet); capNhatLed(); }
     if (server.hasArg("auto")) { cheDoAuto = true; dangXaDa = false; digitalWrite(PIN_RL_XADA, HIGH); }
-    if (server.hasArg("xada")) { cheDoAuto = true; dangXaDa = true; batDauXaDa = millis(); dieuKhienLoc(0); dieuKhienQuat(false); digitalWrite(PIN_RL_XADA, LOW); }
+    if (server.hasArg("xada")) { cheDoAuto = true; dangXaDa = true; batDauXaDa = millis(); dieuKhienLoc(0, false); dieuKhienQuat(false); digitalWrite(PIN_RL_XADA, LOW); }
     if (server.hasArg("testfan")) { cheDoAuto = false; dieuKhienQuat(server.arg("testfan").toInt() == 1); }
     if (server.hasArg("testblock")) { cheDoAuto = false; dieuKhienLoc(server.arg("testblock").toInt(), true); }
     if (server.hasArg("testxada")) { cheDoAuto = false; dangXaDa = (server.arg("testxada").toInt() == 1); digitalWrite(PIN_RL_XADA, dangXaDa ? LOW : HIGH); }
@@ -142,13 +154,13 @@ void loop() {
   if (millis() - lastHallCalc >= 1000) { fanRPM = (xungHall * 60) / 2; xungHall = 0; lastHallCalc = millis(); }
   if (cheDoAuto) {
     if (dangXaDa) {
-      dieuKhienLoc(0); dieuKhienQuat(false); digitalWrite(PIN_RL_XADA, LOW);
+      dieuKhienLoc(0, false); dieuKhienQuat(false); digitalWrite(PIN_RL_XADA, LOW);
       if ((tXaDa > -50 && tXaDa >= 12.0) || (millis() - batDauXaDa > 1500000)) { digitalWrite(PIN_RL_XADA, HIGH); dangXaDa = false; tongGioChayLoc = 0; }
     } else {
       digitalWrite(PIN_RL_XADA, HIGH);
       if (locDangChay && (millis() - lastCheckLoc >= 1000)) { tongGioChayLoc++; lastCheckLoc = millis(); if (tongGioChayLoc >= 28800 && tXaDa < 2.0) { dangXaDa = true; batDauXaDa = millis(); } }
-      if (tNganMat > CHAY_MAT[mucNhiet] || tNganDa > NGAT_DA[mucNhiet] + 2.5) { dieuKhienLoc(tNganMat > CHAY_MAT[mucNhiet] + 3.0 ? 90 : 65); dieuKhienQuat(!cuaMo); }
-      else if (tNganMat <= NGAT_MAT[mucNhiet] && tNganDa <= NGAT_DA[mucNhiet]) { dieuKhienLoc(0); dieuKhienQuat(false); }
+      if (tNganMat > CHAY_MAT[mucNhiet] || tNganDa > NGAT_DA[mucNhiet] + 2.5) { dieuKhienLoc(tNganMat > CHAY_MAT[mucNhiet] + 3.0 ? 90 : 65, false); dieuKhienQuat(!cuaMo); }
+      else if (tNganMat <= NGAT_MAT[mucNhiet] && tNganDa <= NGAT_DA[mucNhiet]) { dieuKhienLoc(0, false); dieuKhienQuat(false); }
     }
   }
 }
