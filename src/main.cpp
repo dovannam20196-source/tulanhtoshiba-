@@ -2,10 +2,10 @@
 #include <Preferences.h>
 #include <math.h>
 
-// 1. Cum Bo phim 7 day (KB-5150): Day Nau (+5V chung), Kich HIGH = Sang 1 den & Bam nut = HIGH
+// 1. Cum Bo phim 7 day (KB-5150)
 #define PIN_LED1         4    // Day Hong (Muc 1)
 #define PIN_LED2         5    // Day Vang (Muc 2)
-#define PIN_NUT_SW1      18   // Day Do (Nut nhan: Bam nha doi muc 1->4, giu 3s ep xa da)
+#define PIN_NUT_SW1      18   // Day Do (Nut nhan SW1: Bam keo xuong GND = LOW)
 #define PIN_LED3         19   // Day Tim (Muc 3)
 #define PIN_LED4         21   // Day Xanh duong (Muc 4)
 
@@ -13,7 +13,7 @@
 #define PIN_RL_XADA      13   // IN1: Thanh say xa da 220V
 #define PIN_RL_BLOCK_PWR 14   // IN2: Cap nguon 220V bo cong suat loc
 #define PIN_RL_QUAT      16   // IN3: Quat dan lanh
-// Kenh 4 (IN4) dau thang voi cong tac cua bat den khoang
+// Kenh 4 (IN4) da dau thang cong tac cua bat den khoang
 
 // 3. Cum PWM Loc Inverter & 4 Cam bien NTC
 #define PIN_PWM_BLOCK    25   // Xung PWM 1kHz dieu toc sang bo cong suat loc
@@ -89,8 +89,8 @@ void setup() {
   pinMode(PIN_RL_BLOCK_PWR, OUTPUT); digitalWrite(PIN_RL_BLOCK_PWR, HIGH);
   pinMode(PIN_RL_QUAT, OUTPUT);      digitalWrite(PIN_RL_QUAT, HIGH);
 
-  // Keo xuong GND cho chan nut bam SW1 (bam nut se dong +5V -> HIGH)
-  pinMode(PIN_NUT_SW1, INPUT_PULLDOWN);
+  // Noi tro keo len 3.3V cho nut bam SW1 (G18) -> Bam nut keo xuong GND (LOW)
+  pinMode(PIN_NUT_SW1, INPUT_PULLUP);
   pinMode(PIN_LED1, OUTPUT); digitalWrite(PIN_LED1, LOW);
   pinMode(PIN_LED2, OUTPUT); digitalWrite(PIN_LED2, LOW);
   pinMode(PIN_LED3, OUTPUT); digitalWrite(PIN_LED3, LOW);
@@ -124,12 +124,12 @@ void loop() {
   float tNganMat = docNhietDo(PIN_CB_NGANMAT, 10000.0);
   float tNganDa  = docNhietDo(PIN_CB_NGANDA, 2000.0);
 
-  // Xu ly nut nhan SW1 (G18): Bam = HIGH (nha nhanh doi muc 1->4, giu 3s ep xa da)
+  // Xu ly nut nhan SW1 (G18): Bam = LOW (nha nhanh doi muc 1->4, giu 3s ep xa da)
   static unsigned long thoiDiemNhan = 0;
   static bool dangGiuNut = false;
   static bool daKichXaDa = false;
 
-  if (digitalRead(PIN_NUT_SW1) == HIGH) {
+  if (digitalRead(PIN_NUT_SW1) == LOW) {
     if (!dangGiuNut) {
       dangGiuNut = true;
       thoiDiemNhan = millis();
@@ -159,6 +159,7 @@ void loop() {
     chayQuat(false);
     digitalWrite(PIN_RL_XADA, LOW);
 
+    // Chop nhay ca 4 den bo phim mat truoc de tho nhin thay dang xa da
     bool nhay = (millis() / 500) % 2 == 0;
     digitalWrite(PIN_LED1, nhay ? HIGH : LOW);
     digitalWrite(PIN_LED2, nhay ? HIGH : LOW);
