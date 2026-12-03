@@ -7,7 +7,7 @@
 #define PIN_LED2         5    // Day Vang  -> Q3 -> LED2 (Muc 2)
 #define PIN_LED3         21   // Day Xanh  -> Q2 -> LED3 (Muc 3)
 #define PIN_LED4         19   // Day Do    -> Q1 -> LED4 (Muc 4)
-#define PIN_NUT_SW1      36   // Day Tim chuyen sang chan VP (G36) doc dien ap truc tiep!
+#define PIN_NUT_SW1      36   // Day Tim -> Chia ap 2 tro 3.6k vao chan VP (G36): Nguong 1850
 
 // 2. Cum Relay 4 kenh (Kich LOW = Dong tiep diem NO)
 #define PIN_RL_XADA      13   // IN1: Thanh say xa da 220V
@@ -134,14 +134,16 @@ void loop() {
   float tNganMat = docNhietDo(PIN_CB_NGANMAT, 10000.0);
   float tNganDa  = docNhietDo(PIN_CB_NGANDA, 2000.0);
 
-  // Doc dien ap nut SW1 o chan VP (G36): Nha = 3.3V (~3800 ADC), Bam = >3.6V (>= 4050 ADC)
+  // Doc dien ap chia doi tai chan VP (G36): Nha ~1650, Bam ~2100-2500 -> Nguong 1850
   static unsigned long thoiDiemNhan = 0;
   static bool dangGiuNut = false;
   static bool daXuLyGiu = false;
 
-  int giaTriNut = analogRead(PIN_NUT_SW1);
+  long tongNut = 0;
+  for (int i = 0; i < 10; i++) tongNut += analogRead(PIN_NUT_SW1);
+  int giaTriNut = tongNut / 10;
 
-  if (giaTriNut >= 4020) {
+  if (giaTriNut > 1850) {
     if (!dangGiuNut) {
       dangGiuNut = true;
       thoiDiemNhan = millis();
