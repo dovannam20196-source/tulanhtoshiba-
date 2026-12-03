@@ -2,12 +2,12 @@
 #include <Preferences.h>
 #include <math.h>
 
-// 1. So do chan Bo phim KB-5150 (Nha nut = 3.3V HIGH, Bam nut SW1 = 0.39V LOW)
+// 1. So do chan Bo phim KB-5150
 #define PIN_LED1         4    // Day Hong  -> Q4 -> LED1 (Muc 1)
 #define PIN_LED2         5    // Day Vang  -> Q3 -> LED2 (Muc 2)
 #define PIN_LED3         21   // Day Xanh  -> Q2 -> LED3 (Muc 3)
 #define PIN_LED4         19   // Day Do    -> Q1 -> LED4 (Muc 4)
-#define PIN_NUT_SW1      18   // Day Tim   -> Nut SW1 o P18 (Bam = 0.39V LOW, Nha = 3.3V HIGH)
+#define PIN_NUT_SW1      36   // Day Tim chuyen sang chan VP (G36) doc dien ap truc tiep!
 
 // 2. Cum Relay 4 kenh (Kich LOW = Dong tiep diem NO)
 #define PIN_RL_XADA      13   // IN1: Thanh say xa da 220V
@@ -102,8 +102,6 @@ void setup() {
   pinMode(PIN_RL_BLOCK_PWR, OUTPUT); digitalWrite(PIN_RL_BLOCK_PWR, HIGH);
   pinMode(PIN_RL_QUAT, OUTPUT);      digitalWrite(PIN_RL_QUAT, HIGH);
 
-  // Chan P18 da co tro keo len 3.3V (3.35V nha, 0.39V bam)
-  pinMode(PIN_NUT_SW1, INPUT_PULLUP);
   pinMode(PIN_LED1, OUTPUT); digitalWrite(PIN_LED1, LOW);
   pinMode(PIN_LED2, OUTPUT); digitalWrite(PIN_LED2, LOW);
   pinMode(PIN_LED3, OUTPUT); digitalWrite(PIN_LED3, LOW);
@@ -136,12 +134,14 @@ void loop() {
   float tNganMat = docNhietDo(PIN_CB_NGANMAT, 10000.0);
   float tNganDa  = docNhietDo(PIN_CB_NGANDA, 2000.0);
 
+  // Doc dien ap nut SW1 o chan VP (G36): Nha = 3.3V (~3800 ADC), Bam = >3.6V (>= 4050 ADC)
   static unsigned long thoiDiemNhan = 0;
   static bool dangGiuNut = false;
   static bool daXuLyGiu = false;
 
-  // Bam nut SW1 = 0.39V (LOW)
-  if (digitalRead(PIN_NUT_SW1) == LOW) {
+  int giaTriNut = analogRead(PIN_NUT_SW1);
+
+  if (giaTriNut >= 4020) {
     if (!dangGiuNut) {
       dangGiuNut = true;
       thoiDiemNhan = millis();
