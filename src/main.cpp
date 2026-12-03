@@ -2,12 +2,12 @@
 #include <Preferences.h>
 #include <math.h>
 
-// 1. Bo phim KB-5150 (Nut bam SW1 o chan P22 = GPIO22)
+// 1. Bo phim KB-5150 (Nut SW1 da tach doc lap: Day Tim vao thang P22, keo GND = LOW)
 #define PIN_LED1         4    // Day Hong  -> LED1 (Muc 1)
 #define PIN_LED2         5    // Day Vang  -> LED2 (Muc 2)
 #define PIN_LED3         21   // Day Xanh  -> LED3 (Muc 3)
 #define PIN_LED4         19   // Day Do    -> LED4 (Muc 4)
-#define PIN_NUT_SW1      22   // Day Tim -> Chia ap 2 tro 3.6k vao chan P22 (GPIO22)
+#define PIN_NUT_SW1      22   // Day Tim -> Noi thang vao chan P22 (GPIO22), khong can tro ngoai
 
 // 2. Cum Relay 4 kenh (Kich LOW = Dong tiep diem NO)
 #define PIN_RL_XADA      13   // IN1: Thanh say xa da 220V
@@ -86,7 +86,7 @@ void setup() {
   pinMode(PIN_RL_BLOCK_PWR, OUTPUT); digitalWrite(PIN_RL_BLOCK_PWR, HIGH);
   pinMode(PIN_RL_QUAT, OUTPUT);      digitalWrite(PIN_RL_QUAT, HIGH);
 
-  pinMode(PIN_NUT_SW1, INPUT);
+  pinMode(PIN_NUT_SW1, INPUT_PULLUP);
   pinMode(PIN_LED1, OUTPUT); digitalWrite(PIN_LED1, LOW);
   pinMode(PIN_LED2, OUTPUT); digitalWrite(PIN_LED2, LOW);
   pinMode(PIN_LED3, OUTPUT); digitalWrite(PIN_LED3, LOW);
@@ -119,11 +119,10 @@ void loop() {
   float tNganMat = docNhietDo(PIN_CB_NGANMAT, 10000.0);
   float tNganDa  = docNhietDo(PIN_CB_NGANDA, 2000.0);
 
-  // Bam nut SW1 tai chan P22 (GPIO22): Nha = LOW (~1.4V), Bam = HIGH (~2.3V)
   static unsigned long thoiDiemNhan = 0;
   static bool dangGiuNut = false;
 
-  if (digitalRead(PIN_NUT_SW1) == HIGH) {
+  if (digitalRead(PIN_NUT_SW1) == LOW) {
     if (!dangGiuNut) {
       dangGiuNut = true;
       thoiDiemNhan = millis();
