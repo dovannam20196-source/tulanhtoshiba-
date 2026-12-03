@@ -2,12 +2,12 @@
 #include <Preferences.h>
 #include <math.h>
 
-// 1. Bo phim KB-5150
+// 1. Bo phim KB-5150 (Chuyen nut bam sang chan SN = GPIO39, bo khoa phim de khong bao gio ket)
 #define PIN_LED1         4    // Day Hong  -> LED1 (Muc 1)
 #define PIN_LED2         5    // Day Vang  -> LED2 (Muc 2)
 #define PIN_LED3         21   // Day Xanh  -> LED3 (Muc 3)
 #define PIN_LED4         19   // Day Do    -> LED4 (Muc 4)
-#define PIN_NUT_SW1      36   // Day Tim -> Chia ap 2 tro 3.6k vao chan SP (GPIO36)
+#define PIN_NUT_SW1      39   // Day Tim -> Chia ap 2 tro 3.6k vao chan SN (GPIO39)
 
 // 2. Cum Relay 4 kenh (Kich LOW = Dong tiep diem NO)
 #define PIN_RL_XADA      13   // IN1: Thanh say xa da 220V
@@ -26,8 +26,7 @@ const float CHAY_MAT[] = {0, 8.5, 7.5, 6.5, 5.5};
 const float NGAT_DA[]  = {0, -16.0, -18.0, -20.0, -22.0};
 
 int mucNhiet = 2;
-int mucNenNut = 0; // Tu dong do muc ap luc nha nut khi khoi dong
-bool khoaPhim = false;
+int mucNenNut = 0;
 bool dangXaDa = false;
 bool locDangChay = false;
 bool daChayLanDau = false;
@@ -67,18 +66,6 @@ void capNhatLedBoPhim() {
   digitalWrite(PIN_LED4, mucNhiet == 4 ? HIGH : LOW);
 }
 
-void nhayBaoKhoa() {
-  for (int i = 0; i < 3; i++) {
-    digitalWrite(PIN_LED1, LOW);
-    digitalWrite(PIN_LED2, LOW);
-    digitalWrite(PIN_LED3, LOW);
-    digitalWrite(PIN_LED4, LOW);
-    delay(150);
-    capNhatLedBoPhim();
-    delay(150);
-  }
-}
-
 void chayLoc(int pct) {
   if (pct > 0) {
     if (!locDangChay && daChayLanDau && (millis() - thoiDiemTatLoc < 180000)) {
@@ -104,7 +91,6 @@ void setup() {
   prefs.begin("toshiba", false);
   mucNhiet = prefs.getInt("muc", 2);
   if (mucNhiet < 1 || mucNhiet > 4) mucNhiet = 2;
-  khoaPhim = prefs.getBool("lock", false);
 
   pinMode(PIN_RL_XADA, OUTPUT);      digitalWrite(PIN_RL_XADA, HIGH);
   pinMode(PIN_RL_BLOCK_PWR, OUTPUT); digitalWrite(PIN_RL_BLOCK_PWR, HIGH);
@@ -118,7 +104,7 @@ void setup() {
   ledcAttach(PIN_PWM_BLOCK, 1000, 8);
   ledcWrite(PIN_PWM_BLOCK, 0);
 
-  // Test khoi dong 4 giay & Tu dong lay mau dien ap nen cua nut SW1
+  // Test khoi dong 4 giay & Tu dong lay mau dien ap nen cua nut SW1 tai chan SN (G39)
   digitalWrite(PIN_LED1, HIGH); digitalWrite(PIN_RL_XADA, LOW);
   delay(1000);
   digitalWrite(PIN_LED1, LOW);  digitalWrite(PIN_RL_XADA, HIGH);
@@ -135,7 +121,6 @@ void setup() {
   delay(1000);
   digitalWrite(PIN_LED4, LOW);
 
-  // Chot muc nen luc khong bam nut (bat ke tang hay giam ap deu bat duoc!)
   mucNenNut = docNutTB();
   capNhatLedBoPhim();
 }
@@ -145,32 +130,23 @@ void loop() {
   float tNganMat = docNhietDo(PIN_CB_NGANMAT, 10000.0);
   float tNganDa  = docNhietDo(PIN_CB_NGANDA, 2000.0);
 
-  // Bat lenh bam nut khi dien ap lech khoi muc nen >= 180 don vi ADC (ca chieu tang lan chieu giam)
+  // Bam nut SW1 tai chan SN (G39) -> Nha ra doi thang muc 1 -> 2 -> 3 -> 4
   static unsigned long thoiDiemNhan = 0;
   static bool dangGiuNut = false;
-  static bool daXuLyGiu = false;
 
   int giaTriHienTai = docNutTB();
-  bool dangBam = abs(giaTriHienTai - mucNenNut) >= 180;
+  bool dangBam = abs(giaTriHienTai - mucNenNut) >= 150;
 
   if (dangBam) {
     if (!dangGiuNut) {
       dangGiuNut = true;
       thoiDiemNhan = millis();
-      daXuLyGiu = false;
-    } else if (!daXuLyGiu && (millis() - thoiDiemNhan >= 3000)) {
-      daXuLyGiu = true;
-      khoaPhim = !khoaPhim;
-      prefs.putBool("lock", khoaPhim);
-      nhayBaoKhoa();
     }
   } else {
-    if (dangGiuNut && !daXuLyGiu && (millis() - thoiDiemNhan > 60)) {
-      if (!khoaPhim) {
-        mucNhiet = (mucNhiet % 4) + 1;
-        prefs.putInt("muc", mucNhiet);
-        capNhatLedBoPhim();
-      }
+    if (dangGiuNut && (millis() - thoiDiemNhan > 60)) {
+      mucNhiet = (mucNhiet % 4) + 1;
+      prefs.putInt("muc", mucNhiet);
+      capNhatLedBoPhim();
     }
     dangGiuNut = false;
   }
