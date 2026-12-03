@@ -15,7 +15,7 @@ jobs:
           printf "[env:esp32dev]\nplatform = espressif32\nboard = esp32dev\nframework = arduino\n" > platformio.ini
           pio run
           BOOTAPP=$(find ~/.platformio/packages -name "boot_app0.bin" | head -n 1)
-          python3 -m esptool --chip esp32 merge-bin -o toshiba-test.bin --flash-mode dout --flash_size 4MB 0x1000 .pio/build/esp32dev/bootloader.bin 0x8000 .pio/build/esp32dev/partitions.bin 0xe000 "$BOOTAPP" 0x10000 .pio/build/esp32dev/firmware.bin
-          gh release delete v5.0 -y -R ${{ github.repository }} || true
-          gh release create v5.0 toshiba-test.bin --title "TOSHIBA TEST AUTO v5.0" -R ${{ github.repository }}
+          python3 -m esptool --chip esp32 merge-bin -o toshiba-v7.bin --flash-mode dout --flash_size 4MB 0x1000 .pio/build/esp32dev/bootloader.bin 0x8000 .pio/build/esp32dev/partitions.bin 0xe000 "$BOOTAPP" 0x10000 .pio/build/esp32dev/firmware.bin
+          gh release delete v7.0 -y -R ${{ github.repository }} || true
+          gh release create v7.0 toshiba-v7.bin --title "TOSHIBA CHUAN V7.0" -R ${{ github.repository }}
           
