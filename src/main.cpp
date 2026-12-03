@@ -2,12 +2,12 @@
 #include <Preferences.h>
 #include <math.h>
 
-// 1. So do chan Bo phim KB-5150 chuan theo mach in (Transistor Q1-Q4 -> HIGH = Sang, SW1 keo xuong GND = LOW)
-#define PIN_LED1         4    // Chan 6: Day Hong  -> Q4 -> LED1 (Muc 1)
-#define PIN_LED2         5    // Chan 5: Day Vang  -> Q3 -> LED2 (Muc 2)
-#define PIN_LED3         21   // Chan 4: Day Xanh  -> Q2 -> LED3 (Muc 3)
-#define PIN_LED4         19   // Chan 3: Day Tim   -> Q1 -> LED4 (Muc 4)
-#define PIN_NUT_SW1      18   // Chan 7: Day Do    -> Nut SW1 keo xuong GND (Bam = LOW, Nha = HIGH)
+// 1. So do chan Bo phim KB-5150 chuan theo mach in (Transistor Q1-Q4 -> HIGH = Sang, Day Tim SW1 = HIGH)
+#define PIN_LED1         4    // Day Hong  -> Q4 -> LED1 (Muc 1)
+#define PIN_LED2         5    // Day Vang  -> Q3 -> LED2 (Muc 2)
+#define PIN_LED3         21   // Day Xanh  -> Q2 -> LED3 (Muc 3)
+#define PIN_LED4         19   // Day Do    -> Q1 -> LED4 (Muc 4 - Da chuyen sang P19)
+#define PIN_NUT_SW1      18   // Day Tim   -> Nut SW1 dong +5V (Da chuyen sang P18 qua chia ap 3.6k)
 
 // 2. Cum Relay 4 kenh (Kich LOW = Dong tiep diem NO)
 #define PIN_RL_XADA      13   // IN1: Thanh say xa da 220V
@@ -104,8 +104,8 @@ void setup() {
   pinMode(PIN_RL_BLOCK_PWR, OUTPUT); digitalWrite(PIN_RL_BLOCK_PWR, HIGH);
   pinMode(PIN_RL_QUAT, OUTPUT);      digitalWrite(PIN_RL_QUAT, HIGH);
 
-  // Keo len 3.3V cho nut bam SW1 (P18) -> Bam nut keo xuong GND (LOW)
-  pinMode(PIN_NUT_SW1, INPUT_PULLUP);
+  // Chan P18 (Day Tim) co tro 3.6k keo xuong GND ben ngoai, bam nut se len HIGH
+  pinMode(PIN_NUT_SW1, INPUT);
   pinMode(PIN_LED1, OUTPUT); digitalWrite(PIN_LED1, LOW);
   pinMode(PIN_LED2, OUTPUT); digitalWrite(PIN_LED2, LOW);
   pinMode(PIN_LED3, OUTPUT); digitalWrite(PIN_LED3, LOW);
@@ -139,12 +139,12 @@ void loop() {
   float tNganMat = docNhietDo(PIN_CB_NGANMAT, 10000.0);
   float tNganDa  = docNhietDo(PIN_CB_NGANDA, 2000.0);
 
-  // Xu ly nut nhan SW1 (P18): Bam = LOW (nha nhanh doi muc 1->4, giu 3s Khoa/Mo khoa)
+  // Xu ly nut nhan SW1 (P18 - Day Tim): Bam = HIGH (nha nhanh doi muc 1->4, giu 3s Khoa/Mo khoa)
   static unsigned long thoiDiemNhan = 0;
   static bool dangGiuNut = false;
   static bool daXuLyGiu = false;
 
-  if (digitalRead(PIN_NUT_SW1) == LOW) {
+  if (digitalRead(PIN_NUT_SW1) == HIGH) {
     if (!dangGiuNut) {
       dangGiuNut = true;
       thoiDiemNhan = millis();
