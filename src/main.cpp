@@ -2,12 +2,12 @@
 #include <Preferences.h>
 #include <math.h>
 
-// 1. So do chan Bo phim KB-5150 chuan theo mach in (Transistor Q1-Q4 -> HIGH = Sang, Day Tim SW1 keo GND = LOW)
+// 1. So do chan Bo phim KB-5150 (Nha nut = 3.3V HIGH, Bam nut SW1 = 0.39V LOW)
 #define PIN_LED1         4    // Day Hong  -> Q4 -> LED1 (Muc 1)
 #define PIN_LED2         5    // Day Vang  -> Q3 -> LED2 (Muc 2)
 #define PIN_LED3         21   // Day Xanh  -> Q2 -> LED3 (Muc 3)
 #define PIN_LED4         19   // Day Do    -> Q1 -> LED4 (Muc 4)
-#define PIN_NUT_SW1      18   // Day Tim   -> Nut SW1 o P18 (Bam keo xuong GND = LOW, Nha = HIGH)
+#define PIN_NUT_SW1      18   // Day Tim   -> Nut SW1 o P18 (Bam = 0.39V LOW, Nha = 3.3V HIGH)
 
 // 2. Cum Relay 4 kenh (Kich LOW = Dong tiep diem NO)
 #define PIN_RL_XADA      13   // IN1: Thanh say xa da 220V
@@ -52,7 +52,6 @@ float docNhietDo(int pin, float r25) {
   return (1.0 / (log(rNTC / r25) / 3950.0 + 1.0 / 298.15)) - 273.15;
 }
 
-// Kich HIGH = Sang duy nhat 1 bong dang chon, LOW = Tat 3 bong con lai
 void capNhatLedBoPhim() {
   digitalWrite(PIN_LED1, mucNhiet == 1 ? HIGH : LOW);
   digitalWrite(PIN_LED2, mucNhiet == 2 ? HIGH : LOW);
@@ -60,7 +59,6 @@ void capNhatLedBoPhim() {
   digitalWrite(PIN_LED4, mucNhiet == 4 ? HIGH : LOW);
 }
 
-// Nhay 3 lan bong dang chon de bao hieu Khoa / Mo khoa phim
 void nhayBaoKhoa() {
   for (int i = 0; i < 3; i++) {
     digitalWrite(PIN_LED1, LOW);
@@ -104,7 +102,7 @@ void setup() {
   pinMode(PIN_RL_BLOCK_PWR, OUTPUT); digitalWrite(PIN_RL_BLOCK_PWR, HIGH);
   pinMode(PIN_RL_QUAT, OUTPUT);      digitalWrite(PIN_RL_QUAT, HIGH);
 
-  // Keo len 3.3V cho chan P18 (Day Tim) -> Bam nut SW1 keo xuong GND (LOW)
+  // Chan P18 da co tro keo len 3.3V (3.35V nha, 0.39V bam)
   pinMode(PIN_NUT_SW1, INPUT_PULLUP);
   pinMode(PIN_LED1, OUTPUT); digitalWrite(PIN_LED1, LOW);
   pinMode(PIN_LED2, OUTPUT); digitalWrite(PIN_LED2, LOW);
@@ -114,7 +112,6 @@ void setup() {
   ledcAttach(PIN_PWM_BLOCK, 1000, 8);
   ledcWrite(PIN_PWM_BLOCK, 0);
 
-  // Test khoi dong 4 giay: Quet sang tung bong LED1 -> LED2 -> LED3 -> LED4 & dong thu 3 Relay
   digitalWrite(PIN_LED1, HIGH); digitalWrite(PIN_RL_XADA, LOW);
   delay(1000);
   digitalWrite(PIN_LED1, LOW);  digitalWrite(PIN_RL_XADA, HIGH);
@@ -139,11 +136,11 @@ void loop() {
   float tNganMat = docNhietDo(PIN_CB_NGANMAT, 10000.0);
   float tNganDa  = docNhietDo(PIN_CB_NGANDA, 2000.0);
 
-  // Xu ly nut nhan SW1 (P18 - Day Tim): Bam = LOW (nha nhanh doi muc 1->4, giu 3s Khoa/Mo khoa)
   static unsigned long thoiDiemNhan = 0;
   static bool dangGiuNut = false;
   static bool daXuLyGiu = false;
 
+  // Bam nut SW1 = 0.39V (LOW)
   if (digitalRead(PIN_NUT_SW1) == LOW) {
     if (!dangGiuNut) {
       dangGiuNut = true;
@@ -166,7 +163,6 @@ void loop() {
     dangGiuNut = false;
   }
 
-  // Chuong trinh Xa da & Lam lanh tu dong
   if (dangXaDa) {
     chayLoc(0);
     chayQuat(false);
