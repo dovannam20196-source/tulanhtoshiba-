@@ -2,18 +2,17 @@
 #include <Preferences.h>
 #include <math.h>
 
-// 1. So do chan Bo phim KB-5150
-#define PIN_LED1         4    // Day Hong  -> Q4 -> LED1 (Muc 1)
-#define PIN_LED2         5    // Day Vang  -> Q3 -> LED2 (Muc 2)
-#define PIN_LED3         21   // Day Xanh  -> Q2 -> LED3 (Muc 3)
-#define PIN_LED4         19   // Day Do    -> Q1 -> LED4 (Muc 4)
-#define PIN_NUT_SW1      36   // Day Tim -> Chia ap 2 tro 3.6k vao chan VP (G36): Nguong 1850
+// 1. Bo phim KB-5150
+#define PIN_LED1         4    // Day Hong  -> LED1 (Muc 1)
+#define PIN_LED2         5    // Day Vang  -> LED2 (Muc 2)
+#define PIN_LED3         21   // Day Xanh  -> LED3 (Muc 3)
+#define PIN_LED4         19   // Day Do    -> LED4 (Muc 4)
+#define PIN_NUT_SW1      36   // Day Tim -> Chia ap 2 tro 3.6k vao chan SP (GPIO36)
 
 // 2. Cum Relay 4 kenh (Kich LOW = Dong tiep diem NO)
 #define PIN_RL_XADA      13   // IN1: Thanh say xa da 220V
 #define PIN_RL_BLOCK_PWR 14   // IN2: Cap nguon 220V bo cong suat loc
 #define PIN_RL_QUAT      16   // IN3: Quat dan lanh
-// Kenh 4 (IN4) da dau thang cong tac cua bat den khoang
 
 // 3. Cum PWM Loc Inverter & 4 Cam bien NTC
 #define PIN_PWM_BLOCK    25   // Xung PWM 1kHz dieu toc sang bo cong suat loc
@@ -22,12 +21,12 @@
 #define PIN_CB_NGANDA    34   // Cam bien Khoang da (2k)
 #define PIN_CB_MOITRUONG 35   // Cam bien Moi truong (2k)
 
-// Nguong nhiet do theo 4 muc lanh (Muc 1 -> Muc 4)
 const float NGAT_MAT[] = {0, 6.0, 5.0, 4.0, 3.0};
 const float CHAY_MAT[] = {0, 8.5, 7.5, 6.5, 5.5};
 const float NGAT_DA[]  = {0, -16.0, -18.0, -20.0, -22.0};
 
 int mucNhiet = 2;
+int mucNenNut = 0; // Tu dong do muc ap luc nha nut khi khoi dong
 bool khoaPhim = false;
 bool dangXaDa = false;
 bool locDangChay = false;
@@ -39,6 +38,15 @@ unsigned long batDauXaDa = 0;
 unsigned long thoiDiemTatLoc = 0;
 
 Preferences prefs;
+
+int docNutTB() {
+  long tong = 0;
+  for (int i = 0; i < 16; i++) {
+    tong += analogRead(PIN_NUT_SW1);
+    delayMicroseconds(150);
+  }
+  return tong / 16;
+}
 
 float docNhietDo(int pin, float r25) {
   long tong = 0;
@@ -110,6 +118,7 @@ void setup() {
   ledcAttach(PIN_PWM_BLOCK, 1000, 8);
   ledcWrite(PIN_PWM_BLOCK, 0);
 
+  // Test khoi dong 4 giay & Tu dong lay mau dien ap nen cua nut SW1
   digitalWrite(PIN_LED1, HIGH); digitalWrite(PIN_RL_XADA, LOW);
   delay(1000);
   digitalWrite(PIN_LED1, LOW);  digitalWrite(PIN_RL_XADA, HIGH);
@@ -126,6 +135,8 @@ void setup() {
   delay(1000);
   digitalWrite(PIN_LED4, LOW);
 
+  // Chot muc nen luc khong bam nut (bat ke tang hay giam ap deu bat duoc!)
+  mucNenNut = docNutTB();
   capNhatLedBoPhim();
 }
 
@@ -134,16 +145,15 @@ void loop() {
   float tNganMat = docNhietDo(PIN_CB_NGANMAT, 10000.0);
   float tNganDa  = docNhietDo(PIN_CB_NGANDA, 2000.0);
 
-  // Doc dien ap chia doi tai chan VP (G36): Nha ~1650, Bam ~2100-2500 -> Nguong 1850
+  // Bat lenh bam nut khi dien ap lech khoi muc nen >= 180 don vi ADC (ca chieu tang lan chieu giam)
   static unsigned long thoiDiemNhan = 0;
   static bool dangGiuNut = false;
   static bool daXuLyGiu = false;
 
-  long tongNut = 0;
-  for (int i = 0; i < 10; i++) tongNut += analogRead(PIN_NUT_SW1);
-  int giaTriNut = tongNut / 10;
+  int giaTriHienTai = docNutTB();
+  bool dangBam = abs(giaTriHienTai - mucNenNut) >= 180;
 
-  if (giaTriNut > 1850) {
+  if (dangBam) {
     if (!dangGiuNut) {
       dangGiuNut = true;
       thoiDiemNhan = millis();
