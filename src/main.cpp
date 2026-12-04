@@ -7,7 +7,7 @@
 #define PIN_LED2         5    // Day Vang  -> LED2 (Muc 2)
 #define PIN_LED3         21   // Day Xanh  -> LED3 (Muc 3)
 #define PIN_LED4         19   // Day Do    -> LED4 (Muc 4)
-#define PIN_NUT_SW1      22   // Day Tim   -> Nut SW1 doc lap vao thang P22 (Bam keo GND = LOW)
+#define PIN_NUT_SW1      17   // Day Tim   -> Nut SW1 doc lap vao thang P22 (Bam keo GND = LOW)
 
 // 2. Cum Relay 4 kenh (Kich LOW = Dong tiep diem NO)
 #define PIN_RL_XADA      13   // IN1: Thanh say xa da 220V
