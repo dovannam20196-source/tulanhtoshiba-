@@ -2,12 +2,12 @@
 #include <Preferences.h>
 #include <math.h>
 
-// 1. Bo phim KB-5150 (Nut SW1 da tach doc lap: Day Tim vao thang P22, keo GND = LOW)
+// 1. Bo phim KB-5150 (LOW = Sang 1 bong chon, HIGH = Tat 3 bong con lai; Nut SW1 o P22)
 #define PIN_LED1         4    // Day Hong  -> LED1 (Muc 1)
 #define PIN_LED2         5    // Day Vang  -> LED2 (Muc 2)
 #define PIN_LED3         21   // Day Xanh  -> LED3 (Muc 3)
 #define PIN_LED4         19   // Day Do    -> LED4 (Muc 4)
-#define PIN_NUT_SW1      22   // Day Tim -> Noi thang vao chan P22 (GPIO22), khong can tro ngoai
+#define PIN_NUT_SW1      22   // Day Tim   -> Nut SW1 doc lap vao thang P22 (Bam keo GND = LOW)
 
 // 2. Cum Relay 4 kenh (Kich LOW = Dong tiep diem NO)
 #define PIN_RL_XADA      13   // IN1: Thanh say xa da 220V
@@ -49,11 +49,12 @@ float docNhietDo(int pin, float r25) {
   return (1.0 / (log(rNTC / r25) / 3950.0 + 1.0 / 298.15)) - 273.15;
 }
 
+// LOW = Sang duy nhat 1 bong dang chon, HIGH = Tat 3 bong con lai
 void capNhatLedBoPhim() {
-  digitalWrite(PIN_LED1, mucNhiet == 1 ? HIGH : LOW);
-  digitalWrite(PIN_LED2, mucNhiet == 2 ? HIGH : LOW);
-  digitalWrite(PIN_LED3, mucNhiet == 3 ? HIGH : LOW);
-  digitalWrite(PIN_LED4, mucNhiet == 4 ? HIGH : LOW);
+  digitalWrite(PIN_LED1, mucNhiet == 1 ? LOW : HIGH);
+  digitalWrite(PIN_LED2, mucNhiet == 2 ? LOW : HIGH);
+  digitalWrite(PIN_LED3, mucNhiet == 3 ? LOW : HIGH);
+  digitalWrite(PIN_LED4, mucNhiet == 4 ? LOW : HIGH);
 }
 
 void chayLoc(int pct) {
@@ -87,29 +88,30 @@ void setup() {
   pinMode(PIN_RL_QUAT, OUTPUT);      digitalWrite(PIN_RL_QUAT, HIGH);
 
   pinMode(PIN_NUT_SW1, INPUT_PULLUP);
-  pinMode(PIN_LED1, OUTPUT); digitalWrite(PIN_LED1, LOW);
-  pinMode(PIN_LED2, OUTPUT); digitalWrite(PIN_LED2, LOW);
-  pinMode(PIN_LED3, OUTPUT); digitalWrite(PIN_LED3, LOW);
-  pinMode(PIN_LED4, OUTPUT); digitalWrite(PIN_LED4, LOW);
+  pinMode(PIN_LED1, OUTPUT); digitalWrite(PIN_LED1, HIGH);
+  pinMode(PIN_LED2, OUTPUT); digitalWrite(PIN_LED2, HIGH);
+  pinMode(PIN_LED3, OUTPUT); digitalWrite(PIN_LED3, HIGH);
+  pinMode(PIN_LED4, OUTPUT); digitalWrite(PIN_LED4, HIGH);
 
   ledcAttach(PIN_PWM_BLOCK, 1000, 8);
   ledcWrite(PIN_PWM_BLOCK, 0);
 
-  digitalWrite(PIN_LED1, HIGH); digitalWrite(PIN_RL_XADA, LOW);
+  // Test khoi dong 4 giay: Quet sang tung bong LED1 -> LED2 -> LED3 -> LED4 (LOW = Sang)
+  digitalWrite(PIN_LED1, LOW);  digitalWrite(PIN_RL_XADA, LOW);
   delay(1000);
-  digitalWrite(PIN_LED1, LOW);  digitalWrite(PIN_RL_XADA, HIGH);
+  digitalWrite(PIN_LED1, HIGH); digitalWrite(PIN_RL_XADA, HIGH);
 
-  digitalWrite(PIN_LED2, HIGH); digitalWrite(PIN_RL_BLOCK_PWR, LOW);
+  digitalWrite(PIN_LED2, LOW);  digitalWrite(PIN_RL_BLOCK_PWR, LOW);
   delay(1000);
-  digitalWrite(PIN_LED2, LOW);  digitalWrite(PIN_RL_BLOCK_PWR, HIGH);
+  digitalWrite(PIN_LED2, HIGH); digitalWrite(PIN_RL_BLOCK_PWR, HIGH);
 
-  digitalWrite(PIN_LED3, HIGH); digitalWrite(PIN_RL_QUAT, LOW);
+  digitalWrite(PIN_LED3, LOW);  digitalWrite(PIN_RL_QUAT, LOW);
   delay(1000);
-  digitalWrite(PIN_LED3, LOW);  digitalWrite(PIN_RL_QUAT, HIGH);
+  digitalWrite(PIN_LED3, HIGH); digitalWrite(PIN_RL_QUAT, HIGH);
 
-  digitalWrite(PIN_LED4, HIGH);
-  delay(1000);
   digitalWrite(PIN_LED4, LOW);
+  delay(1000);
+  digitalWrite(PIN_LED4, HIGH);
 
   capNhatLedBoPhim();
 }
