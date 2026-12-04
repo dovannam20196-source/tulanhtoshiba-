@@ -14,8 +14,8 @@
 #define PIN_RL_BLOCK_PWR 14   // IN2: Du phong (Bo cong suat cap 220V truc tiep)
 #define PIN_RL_QUAT      16   // IN3: Quat dan lanh
 
-// 3. Cum PWM Loc Inverter SVA51C23DAH (Qua 2N2222 nang 5V, tan so 100Hz, dao pha)
-#define PIN_PWM_BLOCK    25   // Chan G27 -> tro 3.6k -> Chan B cua 2N2222
+// 3. Cum PWM Loc Inverter SVA51C23DAH (Noi thang G27 -> P+, GND -> P-, bo 2N2222)
+#define PIN_PWM_BLOCK    27   // Chan G27 (GPIO27) noi thang vao P+ bo cong suat
 #define PIN_CB_XADA      32   // Cam bien Xa da (5k)
 #define PIN_CB_NGANMAT   33   // Cam bien Ngan lanh (10k)
 #define PIN_CB_NGANDA    34   // Cam bien Khoang da (2k)
@@ -56,21 +56,22 @@ void capNhatLedBoPhim() {
   digitalWrite(PIN_LED4, mucNhiet == 4 ? LOW : HIGH);
 }
 
-// Dieu khien loc qua transistor 2N2222 dao pha (255 = 0V tat loc, 0 = 5V chay 100%)
+// Xuat xung thuan 100Hz truc tiep ra G27 (0 = Tat loc, toi da 85% de luon co nhip xung vuong)
 void chayLoc(int pct) {
   if (pct > 0) {
     if (!locDangChay && daChayLanDau && (millis() - thoiDiemTatLoc < 180000)) {
       return;
     }
+    if (pct > 85) pct = 85;
     locDangChay = true;
     daChayLanDau = true;
     digitalWrite(PIN_RL_BLOCK_PWR, LOW);
     int duty = map(pct, 0, 100, 0, 255);
-    ledcWrite(PIN_PWM_BLOCK, 255 - duty); // Dao pha cho 2N2222
+    ledcWrite(PIN_PWM_BLOCK, duty); // Xung thuan 100Hz ra thang P+
   } else {
     if (locDangChay) thoiDiemTatLoc = millis();
     locDangChay = false;
-    ledcWrite(PIN_PWM_BLOCK, 255); // Giu G25 = HIGH de 2N2222 keo PWM+ ve 0V (tat loc)
+    ledcWrite(PIN_PWM_BLOCK, 0); // 0V tat loc
     digitalWrite(PIN_RL_BLOCK_PWR, HIGH);
   }
 }
@@ -94,9 +95,9 @@ void setup() {
   pinMode(PIN_LED3, OUTPUT); digitalWrite(PIN_LED3, HIGH);
   pinMode(PIN_LED4, OUTPUT); digitalWrite(PIN_LED4, HIGH);
 
-  // Tan so 100Hz chuan bo cong suat loc SVA51C23DAH, mac dinh 255 (PWM+ = 0V)
+  // Tan so 100Hz chuan bo cong suat Beko / SVA51C23DAH, mac dinh 0V tat loc
   ledcAttach(PIN_PWM_BLOCK, 100, 8);
-  ledcWrite(PIN_PWM_BLOCK, 255);
+  ledcWrite(PIN_PWM_BLOCK, 0);
 
   // Test quet 4 bong luc moi cam dien (1 -> 2 -> 3 -> 4)
   digitalWrite(PIN_LED1, LOW);  digitalWrite(PIN_RL_XADA, LOW);
@@ -165,9 +166,9 @@ void loop() {
     if (tNganMat > CHAY_MAT[mucNhiet] || tNganDa > NGAT_DA[mucNhiet] + 2.5) {
       int tocDo = 65;
       if (tNganMat > 8.0 || tNganDa > -12.0) {
-        tocDo = 100;
-      } else if (tNganMat > CHAY_MAT[mucNhiet] + 2.5 || tNganDa > NGAT_DA[mucNhiet] + 5.0) {
         tocDo = 85;
+      } else if (tNganMat > CHAY_MAT[mucNhiet] + 2.5 || tNganDa > NGAT_DA[mucNhiet] + 5.0) {
+        tocDo = 75;
       }
       chayLoc(tocDo);
       chayQuat(true);
