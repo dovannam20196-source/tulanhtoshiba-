@@ -15,7 +15,7 @@
 #define PIN_RL_QUAT      16   // IN3: Quat dan lanh
 
 // 3. Cum PWM Loc Inverter SVA51C23DAH (Qua 2N2222 nang 5V, tan so 100Hz, dao pha)
-#define PIN_PWM_BLOCK    25   // Chan G25 -> tro 3.6k -> Chan B cua 2N2222
+#define PIN_PWM_BLOCK    25   // Chan G27 -> tro 3.6k -> Chan B cua 2N2222
 #define PIN_CB_XADA      32   // Cam bien Xa da (5k)
 #define PIN_CB_NGANMAT   33   // Cam bien Ngan lanh (10k)
 #define PIN_CB_NGANDA    34   // Cam bien Khoang da (2k)
