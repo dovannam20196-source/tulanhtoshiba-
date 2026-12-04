@@ -7,24 +7,21 @@
 #include <Preferences.h>
 #include <math.h>
 
-// 1. Bo phim KB-5150 (3 muc lanh + 1 muc SUPER + Bam giu SW1 3s khoa phim)
-#define PIN_LED1         4    // Day Hong  -> Muc 1 (6C mat / -16C da)
-#define PIN_LED2         5    // Day Vang  -> Muc 2 (5C mat / -18C da)
-#define PIN_LED3         21   // Day Xanh  -> Muc 3 (4C mat / -20C da)
-#define PIN_LED4         19   // Day Do    -> Muc 4: SUPER (Tang toc dong nhanh)
-#define PIN_NUT_SW1      17   // Day Tim   -> Bam ngan doi muc, giu 3 giay khoa/mo phim
+#define PIN_LED1         4
+#define PIN_LED2         5
+#define PIN_LED3         21
+#define PIN_LED4         19
+#define PIN_NUT_SW1      17
 
-// 2. Cum Relay 4 kenh (Kich LOW = Dong tiep diem NO)
-#define PIN_RL_XADA      13   // IN2: Thanh say xa da 220V (0.72A)
-#define PIN_RL_DU_PHONG  14   // IN1: Du phong
-#define PIN_RL_QUAT      16   // IN3: Quat dan lanh (Co che do ha tai)
+#define PIN_RL_XADA      13
+#define PIN_RL_DU_PHONG  14
+#define PIN_RL_QUAT      16
 
-// 3. Cum PWM Loc Inverter SVA51C23DAH (G27 -> P+, GND -> P-, 100Hz) & 4 Cam bien NTC
-#define PIN_PWM_BLOCK    27   // Chan G27 noi thang P+ bo cong suat Beko
-#define PIN_CB_XADA      32   // CB1: Xa da (5k)
-#define PIN_CB_NGANMAT   33   // CB2: Khoang lanh (10k)
-#define PIN_CB_NGANDA    34   // CB3: Khoang da (2k)
-#define PIN_CB_MOITRUONG 35   // CB4: Moi truong (2k)
+#define PIN_PWM_BLOCK    27
+#define PIN_CB_XADA      32
+#define PIN_CB_NGANMAT   33
+#define PIN_CB_NGANDA    34
+#define PIN_CB_MOITRUONG 35
 
 const float NGAT_MAT[] = {0, 6.0, 5.0, 4.0, 2.0};
 const float CHAY_MAT[] = {0, 8.5, 7.5, 6.5, 4.5};
@@ -141,7 +138,6 @@ void guiDuLieuOnline(bool khanCap) {
   http.GET();
   http.end();
 }
-
 void handleRoot() {
   String html = "<!DOCTYPE html><html><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'>";
   html += "<title>Toshiba Inverter IoT</title><style>";
@@ -156,18 +152,15 @@ void handleRoot() {
   html += "<h2>TU LANH TOSHIBA INVERTER</h2>";
   html += "<div class='card' style='background:" + String(trangThaiLoi == "BINH THUONG" ? "#065f46" : "#991b1b") + "'>";
   html += "<b>TRANG THAI: <span id='err'>" + trangThaiLoi + "</span></b></div>";
-
   html += "<div class='grid'>";
   html += "<div class='card'><div class='lbl'>KHOANG DA</div><div class='val' id='da'>" + String(tNganDa, 1) + " &deg;C</div></div>";
   html += "<div class='card'><div class='lbl'>KHOANG LANH</div><div class='val' id='mat'>" + String(tNganMat, 1) + " &deg;C</div></div>";
   html += "<div class='card'><div class='lbl'>DAN XA DA</div><div class='val' id='xd'>" + String(tXaDa, 1) + " &deg;C</div></div>";
   html += "<div class='card'><div class='lbl'>MOI TRUONG</div><div class='val' id='mt'>" + String(tMoiTruong, 1) + " &deg;C</div></div>";
   html += "</div>";
-
   html += "<div class='card'><div class='lbl'>HOAT DONG HE THONG</div>";
   html += "<p>Loc Inverter: <b id='loc'>" + String(tocDoLocHienTai) + "%</b> | Quat: <b id='quat'>" + String(cheDoQuat == 2 ? "100%" : (cheDoQuat == 1 ? "Ha tai" : "Nghi")) + "</b></p>";
   html += "<p>Xa da: <b id='st_xd'>" + String(dangXaDa ? "DANG DOT" : "Cho") + "</b> | Khoa phim: <b id='st_lk'>" + String(khoaPhim ? "DANG KHOA" : "Mo") + "</b></p></div>";
-
   html += "<div class='card'><div class='lbl'>CHINH CHE DO NGAN LANH</div><div class='grid'>";
   html += "<button class='btn " + String(mucNhiet==1?"b-on":"b-off") + "' onclick=\"cmd('/set?m=1')\">MUC 1 (6&deg;C)</button>";
   html += "<button class='btn " + String(mucNhiet==2?"b-on":"b-off") + "' onclick=\"cmd('/set?m=2')\">MUC 2 (5&deg;C)</button>";
@@ -175,14 +168,12 @@ void handleRoot() {
   html += "<button class='btn " + String(mucNhiet==4?"b-sup":"b-off") + "' onclick=\"cmd('/set?m=4')\">SUPER TANG TOC</button>";
   html += "</div><button class='btn b-lock' onclick=\"cmd('/lock')\">KHOA / MO KHOA PHIM (SW1)</button>";
   html += "<button class='btn b-off' onclick=\"cmd('/defrost')\">TEST XA DA NGAY</button></div>";
-
   html += "<div class='card'><div class='lbl'>CAU HINH WIFI & GUI DU LIEU ONLINE</div>";
   html += "<form action='/save' method='POST'>";
   html += "<input name='ssid' placeholder='Ten WiFi nha' value='" + wifiSSID + "'>";
   html += "<input name='pass' type='password' placeholder='Mat khau WiFi' value='" + wifiPASS + "'>";
   html += "<input name='url' placeholder='Link Webhook / ThingSpeak (tuy chon)' value='" + cloudUrl + "'>";
   html += "<button class='btn b-on' type='submit'>LUU CAU HINH & KHOI DONG LAI</button></form></div>";
-
   html += "<script>function cmd(u){fetch(u).then(()=>location.reload());}";
   html += "setInterval(()=>{fetch('/data').then(r=>r.json()).then(d=>{";
   html += "document.getElementById('da').innerHTML=d.da+' &deg;C';";
@@ -218,3 +209,156 @@ void setup() {
   pinMode(PIN_RL_DU_PHONG, OUTPUT); digitalWrite(PIN_RL_DU_PHONG, HIGH);
   pinMode(PIN_RL_QUAT, OUTPUT);     digitalWrite(PIN_RL_QUAT, HIGH);
 
+  pinMode(PIN_NUT_SW1, INPUT_PULLUP);
+  pinMode(PIN_LED1, OUTPUT); digitalWrite(PIN_LED1, HIGH);
+  pinMode(PIN_LED2, OUTPUT); digitalWrite(PIN_LED2, HIGH);
+  pinMode(PIN_LED3, OUTPUT); digitalWrite(PIN_LED3, HIGH);
+  pinMode(PIN_LED4, OUTPUT); digitalWrite(PIN_LED4, HIGH);
+
+  ledcAttach(PIN_PWM_BLOCK, 100, 8);
+  ledcWrite(PIN_PWM_BLOCK, 0);
+
+  digitalWrite(PIN_LED1, LOW); delay(400); digitalWrite(PIN_LED1, HIGH);
+  digitalWrite(PIN_LED2, LOW); delay(400); digitalWrite(PIN_LED2, HIGH);
+  digitalWrite(PIN_LED3, LOW); delay(400); digitalWrite(PIN_LED3, HIGH);
+  digitalWrite(PIN_LED4, LOW); delay(400); digitalWrite(PIN_LED4, HIGH);
+  capNhatLedBoPhim();
+
+  if (wifiSSID.length() > 0) {
+    WiFi.mode(WIFI_STA);
+    WiFi.begin(wifiSSID.c_str(), wifiPASS.c_str());
+    unsigned long t0 = millis();
+    while (WiFi.status() != WL_CONNECTED && millis() - t0 < 8000) {
+      delay(200);
+    }
+  }
+  if (WiFi.status() != WL_CONNECTED) {
+    apMode = true;
+    WiFi.mode(WIFI_AP);
+    WiFi.softAP("TOSHIBA-SMART-SETUP");
+    dnsServer.start(53, "*", WiFi.softAPIP());
+  } else {
+    MDNS.begin("toshiba");
+  }
+
+  server.on("/", handleRoot);
+  server.on("/data", handleData);
+  server.on("/set", []() {
+    if (server.hasArg("m")) {
+      int m = server.arg("m").toInt();
+      if (m >= 1 && m <= 4) {
+        mucNhiet = m;
+        if (mucNhiet == 4) batDauSuper = millis();
+        prefs.putInt("muc", mucNhiet);
+        capNhatLedBoPhim();
+      }
+    }
+    server.send(200, "text/plain", "OK");
+  });
+  server.on("/lock", []() {
+    khoaPhim = !khoaPhim;
+    prefs.putBool("lock", khoaPhim);
+    nhayLedXacNhan();
+    server.send(200, "text/plain", "OK");
+  });
+  server.on("/defrost", []() {
+    dangXaDa = true;
+    batDauXaDa = millis();
+    server.send(200, "text/plain", "OK");
+  });
+  server.on("/save", []() {
+    if (server.hasArg("ssid")) prefs.putString("ssid", server.arg("ssid"));
+    if (server.hasArg("pass")) prefs.putString("pass", server.arg("pass"));
+    if (server.hasArg("url"))  prefs.putString("url", server.arg("url"));
+    server.send(200, "text/html", "<h3>Da luu! Dang khoi dong lai tu lanh...</h3>");
+    delay(1000);
+    ESP.restart();
+  });
+  server.onNotFound(handleRoot);
+  server.begin();
+}
+
+void loop() {
+  if (apMode) dnsServer.processNextRequest();
+  server.handleClient();
+
+  tXaDa      = docNhietDo(PIN_CB_XADA, 5000.0);
+  tNganMat   = docNhietDo(PIN_CB_NGANMAT, 10000.0);
+  tNganDa    = docNhietDo(PIN_CB_NGANDA, 2000.0);
+  tMoiTruong = docNhietDo(PIN_CB_MOITRUONG, 2000.0);
+  kiemTraLoiCamBien();
+
+  if (mucNhiet == 4 && (millis() - batDauSuper > 7200000)) {
+    mucNhiet = 3;
+    prefs.putInt("muc", mucNhiet);
+    capNhatLedBoPhim();
+  }
+
+  static unsigned long thoiDiemNhan = 0;
+  static bool dangGiuNut = false;
+  static bool daXuLyGiu = false;
+
+  if (digitalRead(PIN_NUT_SW1) == LOW) {
+    if (!dangGiuNut) {
+      dangGiuNut = true;
+      daXuLyGiu = false;
+      thoiDiemNhan = millis();
+    } else if (!daXuLyGiu && (millis() - thoiDiemNhan >= 3000)) {
+      daXuLyGiu = true;
+      khoaPhim = !khoaPhim;
+      prefs.putBool("lock", khoaPhim);
+      nhayLedXacNhan();
+    }
+  } else {
+    if (dangGiuNut && !daXuLyGiu && (millis() - thoiDiemNhan > 60)) {
+      if (!khoaPhim) {
+        mucNhiet = (mucNhiet % 4) + 1;
+        if (mucNhiet == 4) batDauSuper = millis();
+        prefs.putInt("muc", mucNhiet);
+        capNhatLedBoPhim();
+      } else {
+        nhayLedXacNhan();
+      }
+    }
+    dangGiuNut = false;
+  }
+
+  if (millis() - lastCloudPush > 900000) {
+    lastCloudPush = millis();
+    guiDuLieuOnline(trangThaiLoi != "BINH THUONG");
+  }
+
+  if (dangXaDa) {
+    chayLoc(0);
+    dieuKhienQuat(0);
+    digitalWrite(PIN_RL_XADA, LOW);
+
+    if ((tXaDa > -50.0 && tXaDa >= 12.0) || (millis() - batDauXaDa > 1500000)) {
+      digitalWrite(PIN_RL_XADA, HIGH);
+      dangXaDa = false;
+      giayChayLoc = 0;
+      thoiDiemTatLoc = millis();
+    }
+  } else {
+    digitalWrite(PIN_RL_XADA, HIGH);
+
+    if (locDangChay && (millis() - lastSec >= 1000)) {
+      giayChayLoc++;
+      lastSec = millis();
+      if (giayChayLoc >= 28800 && tXaDa > -50.0 && tXaDa < 2.0) {
+        dangXaDa = true;
+        batDauXaDa = millis();
+      }
+    }
+
+    float buMoiTruong = (tMoiTruong > 32.0) ? 0.5 : 0.0;
+    float nguongNgatMat = NGAT_MAT[mucNhiet] - buMoiTruong;
+    float nguongNgatDa  = NGAT_DA[mucNhiet] - buMoiTruong;
+
+    if (tNganMat > CHAY_MAT[mucNhiet] || tNganDa > nguongNgatDa + 2.5) {
+      int tocDo = 55;
+      int mucQuat = 1;
+
+      if (mucNhiet == 4 || tNganMat > 8.0 || tNganDa > -12.0) {
+        tocDo = 85;
+        mucQuat = 2;
