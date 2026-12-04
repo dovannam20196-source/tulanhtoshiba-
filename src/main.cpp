@@ -1,4 +1,4 @@
-#include <Arduino.h>
+nó#include <Arduino.h>
 #include <WiFi.h>
 #include <WebServer.h>
 #include <DNSServer.h>
@@ -207,7 +207,6 @@ void handleData() {
                 "\",\"err\":\"" + trangThaiLoi + "\"}";
   server.send(200, "application/json", json);
 }
-
 void setup() {
   dieuKhienXaDa(false); // Khoa cung chan G13 ngay tuc khac luc moi cap dien!
   pinMode(PIN_RL_DU_PHONG, OUTPUT); digitalWrite(PIN_RL_DU_PHONG, HIGH);
@@ -224,3 +223,173 @@ void setup() {
   pinMode(PIN_NUT_SW1, INPUT_PULLUP);
   pinMode(PIN_LED1, OUTPUT); digitalWrite(PIN_LED1, HIGH);
   pinMode(PIN_LED2, OUTPUT); digitalWrite(PIN_LED2, HIGH);
+  pinMode(PIN_LED3, OUTPUT); digitalWrite(PIN_LED3, HIGH);
+  pinMode(PIN_LED4, OUTPUT); digitalWrite(PIN_LED4, HIGH);
+
+  ledcAttach(PIN_PWM_BLOCK, 100, 8);
+  ledcWrite(PIN_PWM_BLOCK, 0);
+
+  digitalWrite(PIN_LED1, LOW); delay(400); digitalWrite(PIN_LED1, HIGH);
+  digitalWrite(PIN_LED2, LOW); delay(400); digitalWrite(PIN_LED2, HIGH);
+  digitalWrite(PIN_LED3, LOW); delay(400); digitalWrite(PIN_LED3, HIGH);
+  digitalWrite(PIN_LED4, LOW); delay(400); digitalWrite(PIN_LED4, HIGH);
+  capNhatLedBoPhim();
+
+  if (wifiSSID.length() > 0) {
+    WiFi.mode(WIFI_STA);
+    WiFi.begin(wifiSSID.c_str(), wifiPASS.c_str());
+    unsigned long t0 = millis();
+    while (WiFi.status() != WL_CONNECTED && millis() - t0 < 8000) {
+      delay(200);
+    }
+  }
+  if (WiFi.status() != WL_CONNECTED) {
+    apMode = true;
+    WiFi.mode(WIFI_AP);
+    WiFi.softAP("TOSHIBA-SMART-SETUP");
+    dnsServer.start(53, "*", WiFi.softAPIP());
+  } else {
+    MDNS.begin("toshiba");
+  }
+
+  server.on("/", handleRoot);
+  server.on("/data", handleData);
+  server.on("/set", []() {
+    if (server.hasArg("m")) {
+      int m = server.arg("m").toInt();
+      if (m >= 1 && m <= 4) {
+        mucNhiet = m;
+        if (mucNhiet == 4) batDauSuper = millis();
+        prefs.putInt("muc", mucNhiet);
+        capNhatLedBoPhim();
+      }
+    }
+    server.send(200, "text/plain", "OK");
+  });
+  server.on("/lock", []() {
+    khoaPhim = !khoaPhim;
+    prefs.putBool("lock", khoaPhim);
+    nhayLedXacNhan();
+    server.send(200, "text/plain", "OK");
+  });
+  server.on("/defrost", []() {
+    if (server.hasArg("on") && server.arg("on") == "1") {
+      dangXaDa = true;
+      batDauXaDa = millis();
+    } else {
+      dangXaDa = false;
+      dieuKhienXaDa(false);
+    }
+    server.send(200, "text/plain", "OK");
+  });
+  server.on("/save", []() {
+    if (server.hasArg("ssid")) prefs.putString("ssid", server.arg("ssid"));
+    if (server.hasArg("pass")) prefs.putString("pass", server.arg("pass"));
+    if (server.hasArg("url"))  prefs.putString("url", server.arg("url"));
+    server.send(200, "text/html", "<h3>Da luu! Dang khoi dong lai tu lanh...</h3>");
+    delay(1000);
+    ESP.restart();
+  });
+  server.onNotFound(handleRoot);
+  server.begin();
+}
+
+void loop() {
+  if (apMode) dnsServer.processNextRequest();
+  server.handleClient();
+
+  tXaDa      = docNhietDo(PIN_CB_XADA, 5000.0);
+  tNganMat   = docNhietDo(PIN_CB_NGANMAT, 10000.0);
+  tNganDa    = docNhietDo(PIN_CB_NGANDA, 2000.0);
+  tMoiTruong = docNhietDo(PIN_CB_MOITRUONG, 2000.0);
+  kiemTraLoiCamBien();
+
+  if (mucNhiet == 4 && (millis() - batDauSuper > 7200000)) {
+    mucNhiet = 3;
+    prefs.putInt("muc", mucNhiet);
+    capNhatLedBoPhim();
+  }
+
+  static unsigned long thoiDiemNhan = 0;
+  static bool dangGiuNut = false;
+  static bool daXuLyGiu = false;
+
+  if (digitalRead(PIN_NUT_SW1) == LOW) {
+    if (!dangGiuNut) {
+      dangGiuNut = true;
+      daXuLyGiu = false;
+      thoiDiemNhan = millis();
+    } else if (!daXuLyGiu && (millis() - thoiDiemNhan >= 3000)) {
+      daXuLyGiu = true;
+      khoaPhim = !khoaPhim;
+      prefs.putBool("lock", khoaPhim);
+      nhayLedXacNhan();
+    }
+  } else {
+    if (dangGiuNut && !daXuLyGiu && (millis() - thoiDiemNhan > 60)) {
+      if (!khoaPhim) {
+        mucNhiet = (mucNhiet % 4) + 1;
+        if (mucNhiet == 4) batDauSuper = millis();
+        prefs.putInt("muc", mucNhiet);
+        capNhatLedBoPhim();
+      } else {
+        nhayLedXacNhan();
+      }
+    }
+    dangGiuNut = false;
+  }
+
+  if (millis() - lastCloudPush > 900000) {
+    lastCloudPush = millis();
+    guiDuLieuOnline(trangThaiLoi != "BINH THUONG");
+  }
+
+  if (dangXaDa) {
+    chayLoc(0);
+    dieuKhienQuat(0);
+    dieuKhienXaDa(true);
+
+    if ((tXaDa > -50.0 && tXaDa >= 12.0) || (millis() - batDauXaDa > 1500000)) {
+      dieuKhienXaDa(false);
+      dangXaDa = false;
+      giayChayLoc = 0;
+      thoiDiemTatLoc = millis();
+    }
+  } else {
+    dieuKhienXaDa(false);
+
+    if (locDangChay && (millis() - lastSec >= 1000)) {
+      giayChayLoc++;
+      lastSec = millis();
+      if (giayChayLoc >= 28800 && tXaDa > -50.0 && tXaDa < 2.0) {
+        dangXaDa = true;
+        batDauXaDa = millis();
+      }
+    }
+
+    float buMoiTruong = (tMoiTruong > 32.0) ? 0.5 : 0.0;
+    float nguongNgatMat = NGAT_MAT[mucNhiet] - buMoiTruong;
+    float nguongNgatDa  = NGAT_DA[mucNhiet] - buMoiTruong;
+
+    if (tNganMat > CHAY_MAT[mucNhiet] || tNganDa > nguongNgatDa + 2.5) {
+      int tocDo = 55;
+      int mucQuat = 1;
+
+      if (mucNhiet == 4 || tNganMat > 8.0 || tNganDa > -12.0) {
+        tocDo = 85;
+        mucQuat = 2;
+      } else if (tNganMat > nguongNgatMat + 1.5 || tNganDa > nguongNgatDa + 1.5) {
+        tocDo = 70;
+        mucQuat = 2;
+      } else {
+        tocDo = 55;
+        mucQuat = 1;
+      }
+      chayLoc(tocDo);
+      dieuKhienQuat(locDangChay ? mucQuat : 0);
+    } else if (tNganMat <= nguongNgatMat && tNganDa <= nguongNgatDa) {
+      chayLoc(0);
+      dieuKhienQuat(0);
+    }
+  }
+}
