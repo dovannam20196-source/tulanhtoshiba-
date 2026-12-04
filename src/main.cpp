@@ -26,7 +26,6 @@
 #define PIN_CB_NGANDA    34   // CB3: Khoang da (2k)
 #define PIN_CB_MOITRUONG 35   // CB4: Moi truong (2k)
 
-// Nguong nhiet do 3 muc thuong + 1 muc SUPER (Muc 4)
 const float NGAT_MAT[] = {0, 6.0, 5.0, 4.0, 2.0};
 const float CHAY_MAT[] = {0, 8.5, 7.5, 6.5, 4.5};
 const float NGAT_DA[]  = {0, -16.0, -18.0, -20.0, -24.0};
@@ -37,7 +36,7 @@ bool dangXaDa = false;
 bool locDangChay = false;
 bool daChayLanDau = false;
 int tocDoLocHienTai = 0;
-int cheDoQuat = 0; // 0: Tat, 1: Ha tai (chay nhip), 2: Full tai 100%
+int cheDoQuat = 0;
 
 float tXaDa = 0, tNganMat = 0, tNganDa = 0, tMoiTruong = 0;
 String trangThaiLoi = "BINH THUONG";
@@ -51,7 +50,7 @@ unsigned long lastCloudPush = 0;
 
 String wifiSSID = "";
 String wifiPASS = "";
-String cloudUrl = ""; // Link API ThingSpeak / Telegram / Webhook gui du lieu online
+String cloudUrl = "";
 
 Preferences prefs;
 WebServer server(80);
@@ -108,7 +107,6 @@ void chayLoc(int pct) {
   }
 }
 
-// Dieu khien quat co che do tu ha tai (chay 45s - nghi 15s) khi gan dat nhiet do
 void dieuKhienQuat(int mucQuat) {
   cheDoQuat = mucQuat;
   if (mucQuat == 0) {
@@ -144,7 +142,6 @@ void guiDuLieuOnline(bool khanCap) {
   http.end();
 }
 
-// Giao dien Web App theo doi & dieu khien tren dien thoai
 void handleRoot() {
   String html = "<!DOCTYPE html><html><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'>";
   html += "<title>Toshiba Inverter IoT</title><style>";
@@ -212,3 +209,12 @@ void setup() {
   prefs.begin("toshiba", false);
   mucNhiet = prefs.getInt("muc", 3);
   if (mucNhiet < 1 || mucNhiet > 4) mucNhiet = 3;
+  khoaPhim = prefs.getBool("lock", false);
+  wifiSSID = prefs.getString("ssid", "");
+  wifiPASS = prefs.getString("pass", "");
+  cloudUrl = prefs.getString("url", "");
+
+  pinMode(PIN_RL_XADA, OUTPUT);     digitalWrite(PIN_RL_XADA, HIGH);
+  pinMode(PIN_RL_DU_PHONG, OUTPUT); digitalWrite(PIN_RL_DU_PHONG, HIGH);
+  pinMode(PIN_RL_QUAT, OUTPUT);     digitalWrite(PIN_RL_QUAT, HIGH);
+
