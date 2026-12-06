@@ -13,7 +13,7 @@
 #define PIN_LED4         19
 #define PIN_NUT_SW1      17
 
-#define PIN_RL_XADA      13   // Giu nguyen chan G13 (IN2) - Dung che do tha noi INPUT de khoa cung
+#define PIN_RL_XADA      26   // Giu nguyen chan G26 (IN2) - Dung che do tha noi INPUT de khoa cung
 #define PIN_RL_DU_PHONG  14
 #define PIN_RL_QUAT      16
 
