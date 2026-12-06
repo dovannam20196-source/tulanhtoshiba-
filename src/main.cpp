@@ -7,21 +7,24 @@
 #include <Preferences.h>
 #include <math.h>
 
-#define PIN_LED1         4
-#define PIN_LED2         5
-#define PIN_LED3         21
-#define PIN_LED4         19
-#define PIN_NUT_SW1      17
+// 1. Bo phim KB-5150 (3 muc lanh + 1 muc SUPER + Giu SW1 3 giay khoa/mo phim)
+#define PIN_LED1         4    // Day Hong  -> Muc 1 (6C mat / -16C da)
+#define PIN_LED2         5    // Day Vang  -> Muc 2 (5C mat / -18C da)
+#define PIN_LED3         21   // Day Xanh  -> Muc 3 (4C mat / -20C da)
+#define PIN_LED4         19   // Day Do    -> Muc 4: SUPER (Tang toc dong nhanh)
+#define PIN_NUT_SW1      17   // Day Tim   -> Bam ngan doi muc, giu 3 giay khoa/mo phim
 
-#define PIN_RL_XADA      26
-#define PIN_RL_DU_PHONG  14
-#define PIN_RL_QUAT      16
+// 2. Cum Relay 4 kenh (Jumper gat muc H: HIGH = Dong tiep diem NO, LOW = Ngat tuyet doi 0V)
+#define PIN_RL_XADA      26   // Chan sach G26 -> Dieu khien thanh say xa da
+#define PIN_RL_DU_PHONG  14   // Du phong
+#define PIN_RL_QUAT      16   // Chan G16 -> Dieu khien quat dan lanh
 
-#define PIN_PWM_BLOCK    27
-#define PIN_CB_XADA      32
-#define PIN_CB_NGANMAT   33
-#define PIN_CB_NGANDA    34
-#define PIN_CB_MOITRUONG 35
+// 3. Cum PWM Loc Inverter SVA51C23DAH (G27 -> P+, GND -> P-, 100Hz) & 4 Cam bien NTC
+#define PIN_PWM_BLOCK    27   // Chan G27 noi thang P+ bo cong suat Beko
+#define PIN_CB_XADA      32   // CB1: Xa da (5k)
+#define PIN_CB_NGANMAT   33   // CB2: Khoang lanh (10k)
+#define PIN_CB_NGANDA    34   // CB3: Khoang da (2k)
+#define PIN_CB_MOITRUONG 35   // CB4: Moi truong (2k)
 
 const float NGAT_MAT[] = {0, 6.0, 5.0, 4.0, 2.0};
 const float CHAY_MAT[] = {0, 8.5, 7.5, 6.5, 4.5};
@@ -55,12 +58,12 @@ bool apMode = false;
 
 void dieuKhienXaDa(bool bat) {
   pinMode(PIN_RL_XADA, OUTPUT);
-  digitalWrite(PIN_RL_XADA, bat ? LOW : HIGH);
+  digitalWrite(PIN_RL_XADA, bat ? HIGH : LOW);
 }
 
 void dieuKhienQuat(bool bat) {
   pinMode(PIN_RL_QUAT, OUTPUT);
-  digitalWrite(PIN_RL_QUAT, bat ? LOW : HIGH);
+  digitalWrite(PIN_RL_QUAT, bat ? HIGH : LOW);
 }
 
 float docNhietDo(int pin, float r25) {
@@ -135,9 +138,10 @@ void guiDuLieuOnline(bool khanCap) {
   http.GET();
   http.end();
 }
+
 void handleRoot() {
-  bool quatThucTe = (digitalRead(PIN_RL_QUAT) == LOW);
-  bool xaDaThucTe = (digitalRead(PIN_RL_XADA) == LOW);
+  bool quatThucTe = (digitalRead(PIN_RL_QUAT) == HIGH);
+  bool xaDaThucTe = (digitalRead(PIN_RL_XADA) == HIGH);
 
   String html = "<!DOCTYPE html><html lang='vi'><head><meta charset='UTF-8'>";
   html += "<meta name='viewport' content='width=device-width,initial-scale=1,maximum-scale=1'>";
@@ -186,7 +190,7 @@ void handleRoot() {
   html += "<button id='b2' class='" + String(mucNhiet==2?"m-on":"m-off") + "' onclick=\"postCmd('/set?m=2')\">MUC 2 (5&deg;C / -18&deg;C)</button>";
   html += "<button id='b3' class='" + String(mucNhiet==3?"m-on":"m-off") + "' onclick=\"postCmd('/set?m=3')\">MUC 3 (4&deg;C / -20&deg;C)</button>";
   html += "<button id='b4' class='" + String(mucNhiet==4?"m-sup":"m-off") + "' onclick=\"postCmd('/set?m=4')\">SUPER DONG NHANH</button>";
-  html += "</div><button class='b-full b-lock' onclick=\"postCmd('/lock')\">KHOA / MO KHOA PHIM (SW1)</button>";
+    html += "</div><button class='b-full b-lock' onclick=\"postCmd('/lock')\">KHOA / MO KHOA PHIM (SW1)</button>";
   html += "<button id='b_xd' class='b-full b-xd' onclick=\"postCmd('/defrost')\">" + String(dangXaDa ? "DUNG XA DA NGAY" : "BAT TEST XA DA") + "</button></div>";
 
   html += "<div class='card'><div class='lbl' style='text-align:left'>Cau hinh WiFi & Canh bao Online</div>";
@@ -217,8 +221,8 @@ void handleRoot() {
 }
 
 void handleData() {
-  bool quatThucTe = (digitalRead(PIN_RL_QUAT) == LOW);
-  bool xaDaThucTe = (digitalRead(PIN_RL_XADA) == LOW);
+  bool quatThucTe = (digitalRead(PIN_RL_QUAT) == HIGH);
+  bool xaDaThucTe = (digitalRead(PIN_RL_XADA) == HIGH);
   String json = "{\"da\":" + String(tNganDa, 1) +
                 ",\"mat\":" + String(tNganMat, 1) +
                 ",\"xd\":" + String(tXaDa, 1) +
@@ -232,10 +236,11 @@ void handleData() {
                 ",\"err\":\"" + trangThaiLoi + "\"}";
   server.send(200, "application/json", json);
 }
+
 void setup() {
   dieuKhienXaDa(false);
   dieuKhienQuat(false);
-  pinMode(PIN_RL_DU_PHONG, OUTPUT); digitalWrite(PIN_RL_DU_PHONG, HIGH);
+  pinMode(PIN_RL_DU_PHONG, OUTPUT); digitalWrite(PIN_RL_DU_PHONG, LOW);
 
   prefs.begin("toshiba", false);
   mucNhiet = prefs.getInt("muc", 3);
