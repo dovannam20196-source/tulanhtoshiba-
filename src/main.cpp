@@ -7,28 +7,26 @@
 #include <Preferences.h>
 #include <math.h>
 
-// 1. Bo phim KB-5150 (3 muc lanh + 1 muc SUPER + Giu SW1 3 giay khoa/mo phim)
-#define PIN_LED1         4    // Day Hong  -> Muc 1 (6C mat / -16C da)
-#define PIN_LED2         5    // Day Vang  -> Muc 2 (5C mat / -18C da)
-#define PIN_LED3         21   // Day Xanh  -> Muc 3 (4C mat / -20C da)
-#define PIN_LED4         19   // Day Do    -> Muc 4: SUPER (Tang toc dong nhanh)
-#define PIN_NUT_SW1      17   // Day Tim   -> Bam ngan doi muc, giu 3 giay khoa/mo phim
+#define PIN_LED1         4
+#define PIN_LED2         5
+#define PIN_LED3         21
+#define PIN_LED4         19
+#define PIN_NUT_SW1      17
 
-// 2. Cum Relay 4 kenh (Jumper gat muc H: HIGH = Dong tiep diem NO, LOW = Ngat tuyet doi 0V)
-#define PIN_RL_XADA      26   // Chan sach G26 -> Dieu khien thanh say xa da
-#define PIN_RL_DU_PHONG  14   // Du phong
-#define PIN_RL_QUAT      16   // Chan G16 -> Dieu khien quat dan lanh
+#define PIN_RL_XADA      26
+#define PIN_RL_DU_PHONG  14
+#define PIN_RL_QUAT      16
 
-// 3. Cum PWM Loc Inverter SVA51C23DAH (G27 -> P+, GND -> P-, 100Hz) & 4 Cam bien NTC
-#define PIN_PWM_BLOCK    27   // Chan G27 noi thang P+ bo cong suat Beko
-#define PIN_CB_XADA      32   // CB1: Xa da (5k)
-#define PIN_CB_NGANMAT   33   // CB2: Khoang lanh (10k)
-#define PIN_CB_NGANDA    34   // CB3: Khoang da (2k)
-#define PIN_CB_MOITRUONG 35   // CB4: Moi truong (2k)
+#define PIN_PWM_BLOCK    27
+#define PIN_CB_XADA      32
+#define PIN_CB_NGANMAT   33
+#define PIN_CB_NGANDA    34
+#define PIN_CB_MOITRUONG 35
 
-const float NGAT_MAT[] = {0, 6.0, 5.0, 4.0, 2.0};
-const float CHAY_MAT[] = {0, 8.5, 7.5, 6.5, 4.5};
-const float NGAT_DA[]  = {0, -16.0, -18.0, -20.0, -24.0};
+const float NGAT_MAT[] = {0, 6.5, 5.5, 4.5, 2.0};
+const float CHAY_MAT[] = {0, 9.0, 8.0, 7.0, 4.5};
+const float NGAT_DA[]  = {0, -15.0, -17.0, -19.0, -23.0};
+const float CHAY_DA[]  = {0, -12.5, -14.5, -16.5, -20.5};
 
 int mucNhiet = 3;
 bool khoaPhim = false;
@@ -46,6 +44,7 @@ unsigned long batDauXaDa = 0;
 unsigned long thoiDiemTatLoc = 0;
 unsigned long batDauSuper = 0;
 unsigned long lastCloudPush = 0;
+unsigned long lastSensorRead = 0;
 
 String wifiSSID = "";
 String wifiPASS = "";
@@ -66,16 +65,39 @@ void dieuKhienQuat(bool bat) {
   digitalWrite(PIN_RL_QUAT, bat ? HIGH : LOW);
 }
 
-float docNhietDo(int pin, float r25) {
-  long tong = 0;
-  for (int i = 0; i < 20; i++) {
-    tong += analogRead(pin);
-    delayMicroseconds(200);
+float docNhietDoChongNhieu(int pin, float r25, float giaTriCu) {
+  int mau[31];
+  for (int i = 0; i < 31; i++) {
+    mau[i] = analogRead(pin);
+    delayMicroseconds(120);
   }
-  float adc = tong / 20.0;
-  if (adc < 50 || adc > 4040) return -99.9;
+  for (int i = 0; i < 30; i++) {
+    for (int j = i + 1; j < 31; j++) {
+      if (mau[j] < mau[i]) {
+        int tmp = mau[i];
+        mau[i] = mau[j];
+        mau[j] = tmp;
+      }
+    }
+  }
+  long tong = 0;
+  for (int i = 10; i <= 20; i++) {
+    tong += mau[i];
+  }
+  float adc = tong / 11.0;
+  if (adc < 80 || adc > 4020) return -99.9;
+
   float rNTC = 3600.0 * (adc / (4095.0 - adc));
-  return (1.0 / (log(rNTC / r25) / 3950.0 + 1.0 / 298.15)) - 273.15;
+  float tMoi = (1.0 / (log(rNTC / r25) / 3950.0 + 1.0 / 298.15)) - 273.15;
+
+  if (giaTriCu < -50.0 || giaTriCu == 0.0) return tMoi;
+
+  // Chan dung xung nhieu dot ngot: nhiet do that khong bao gio nhay qua 0.4C trong 1 giay
+  float chenhLech = tMoi - giaTriCu;
+  if (chenhLech > 0.4)  tMoi = giaTriCu + 0.2;
+  if (chenhLech < -0.4) tMoi = giaTriCu - 0.2;
+
+  return (giaTriCu * 0.85) + (tMoi * 0.15);
 }
 
 void capNhatLedBoPhim() {
@@ -186,10 +208,11 @@ void handleRoot() {
   html += "</div>";
 
   html += "<div class='card'><div class='lbl' style='text-align:left'>Dieu khien che do lanh</div><div class='btns'>";
-  html += "<button id='b1' class='" + String(mucNhiet==1?"m-on":"m-off") + "' onclick=\"postCmd('/set?m=1')\">MUC 1 (6&deg;C / -16&deg;C)</button>";
-  html += "<button id='b2' class='" + String(mucNhiet==2?"m-on":"m-off") + "' onclick=\"postCmd('/set?m=2')\">MUC 2 (5&deg;C / -18&deg;C)</button>";
-  html += "<button id='b3' class='" + String(mucNhiet==3?"m-on":"m-off") + "' onclick=\"postCmd('/set?m=3')\">MUC 3 (4&deg;C / -20&deg;C)</button>";
+  html += "<button id='b1' class='" + String(mucNhiet==1?"m-on":"m-off") + "' onclick=\"postCmd('/set?m=1')\">MUC 1 (6.5&deg;C / -15&deg;C)</button>";
+  html += "<button id='b2' class='" + String(mucNhiet==2?"m-on":"m-off") + "' onclick=\"postCmd('/set?m=2')\">MUC 2 (5.5&deg;C / -17&deg;C)</button>";
+  html += "<button id='b3' class='" + String(mucNhiet==3?"m-on":"m-off") + "' onclick=\"postCmd('/set?m=3')\">MUC 3 (4.5&deg;C / -19&deg;C)</button>";
   html += "<button id='b4' class='" + String(mucNhiet==4?"m-sup":"m-off") + "' onclick=\"postCmd('/set?m=4')\">SUPER DONG NHANH</button>";
+  html += "</div><button class='b-full b-lock' onclick=\"postCmd('/lock')\">KHOA / MO KHOA PHIM (SW1)</button>";
     html += "</div><button class='b-full b-lock' onclick=\"postCmd('/lock')\">KHOA / MO KHOA PHIM (SW1)</button>";
   html += "<button id='b_xd' class='b-full b-xd' onclick=\"postCmd('/defrost')\">" + String(dangXaDa ? "DUNG XA DA NGAY" : "BAT TEST XA DA") + "</button></div>";
 
@@ -215,7 +238,7 @@ void handleRoot() {
   html += "document.getElementById('v_time').innerText=d.mins+' / 480 phut';";
   html += "document.getElementById('b_xd').innerText=d.xd_on?'DUNG XA DA NGAY':'BAT TEST XA DA';";
   html += "for(let i=1;i<=4;i++){let btn=document.getElementById('b'+i);btn.className=(d.muc==i)?(i==4?'m-sup':'m-on'):'m-off';}";
-  html += "});}setInterval(capNhat,2000);";
+  html += "});}setInterval(capNhat,3000);";
   html += "</script></body></html>";
   server.send(200, "text/html", html);
 }
@@ -267,6 +290,7 @@ void setup() {
 
   if (wifiSSID.length() > 0) {
     WiFi.mode(WIFI_STA);
+    WiFi.setSleep(false);
     WiFi.begin(wifiSSID.c_str(), wifiPASS.c_str());
     unsigned long t0 = millis();
     while (WiFi.status() != WL_CONNECTED && millis() - t0 < 8000) {
@@ -276,6 +300,7 @@ void setup() {
   if (WiFi.status() != WL_CONNECTED) {
     apMode = true;
     WiFi.mode(WIFI_AP);
+    WiFi.setSleep(false);
     WiFi.softAP("TOSHIBA-SMART-SETUP");
     dnsServer.start(53, "*", WiFi.softAPIP());
   } else {
@@ -330,11 +355,14 @@ void loop() {
   if (apMode) dnsServer.processNextRequest();
   server.handleClient();
 
-  tXaDa      = docNhietDo(PIN_CB_XADA, 5000.0);
-  tNganMat   = docNhietDo(PIN_CB_NGANMAT, 10000.0);
-  tNganDa    = docNhietDo(PIN_CB_NGANDA, 2000.0);
-  tMoiTruong = docNhietDo(PIN_CB_MOITRUONG, 2000.0);
-  kiemTraLoiCamBien();
+  if (millis() - lastSensorRead >= 1000) {
+    lastSensorRead = millis();
+    tXaDa      = docNhietDoChongNhieu(PIN_CB_XADA, 5000.0, tXaDa);
+    tNganMat   = docNhietDoChongNhieu(PIN_CB_NGANMAT, 10000.0, tNganMat);
+    tNganDa    = docNhietDoChongNhieu(PIN_CB_NGANDA, 5000.0, tNganDa);
+    tMoiTruong = docNhietDoChongNhieu(PIN_CB_MOITRUONG, 5000.0, tMoiTruong);
+    kiemTraLoiCamBien();
+  }
 
   if (mucNhiet == 4 && (millis() - batDauSuper > 7200000)) {
     mucNhiet = 3;
@@ -403,9 +431,9 @@ void loop() {
     float nguongNgatMat = NGAT_MAT[mucNhiet] - buMoiTruong;
     float nguongNgatDa  = NGAT_DA[mucNhiet] - buMoiTruong;
 
-    if (tNganMat > CHAY_MAT[mucNhiet] || tNganDa > nguongNgatDa + 2.5) {
+    if (tNganMat > CHAY_MAT[mucNhiet] || tNganDa > CHAY_DA[mucNhiet]) {
       int tocDo = 55;
-      if (mucNhiet == 4 || tNganMat > 8.0 || tNganDa > -12.0) {
+      if (mucNhiet == 4 || tNganMat > 9.0 || tNganDa > -10.0) {
         tocDo = 85;
       } else if (tNganMat > nguongNgatMat + 1.5 || tNganDa > nguongNgatDa + 1.5) {
         tocDo = 70;
