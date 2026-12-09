@@ -88,7 +88,7 @@ float docNhietDoChongNhieu(int pin, float r25, float giaTriCu) {
   if (adc < 80 || adc > 4020) return -99.9;
 
   float rNTC = 3600.0 * (mv / (3300.0 - mv));
-float tMoi = (1.0 / (log(rNTC / r25) / 3950.0 + 1.0 / 298.15)) - 273.15;
+  float tMoi = (1.0 / (log(rNTC / r25) / 3950.0 + 1.0 / 298.15)) - 273.15;
 
   if (giaTriCu < -50.0 || giaTriCu == 0.0) return tMoi;
 
