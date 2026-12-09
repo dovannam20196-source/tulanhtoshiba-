@@ -68,7 +68,7 @@ void dieuKhienQuat(bool bat) {
 float docNhietDoChongNhieu(int pin, float r25, float giaTriCu) {
   int mau[31];
   for (int i = 0; i < 31; i++) {
-    mau[i] = analogRead(pin);
+    mau[i] = analogReadMilliVolts(pin);
     delayMicroseconds(120);
   }
   for (int i = 0; i < 30; i++) {
