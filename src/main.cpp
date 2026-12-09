@@ -87,8 +87,8 @@ float docNhietDoChongNhieu(int pin, float r25, float giaTriCu) {
   float adc = tong / 11.0;
   if (adc < 80 || adc > 4020) return -99.9;
 
-  float rNTC = 3600.0 * (adc / (4095.0 - adc));
-  float tMoi = (1.0 / (log(rNTC / r25) / 3950.0 + 1.0 / 298.15)) - 273.15;
+  float rNTC = 3600.0 * (mv / (3300.0 - mv));
+float tMoi = (1.0 / (log(rNTC / r25) / 3950.0 + 1.0 / 298.15)) - 273.15;
 
   if (giaTriCu < -50.0 || giaTriCu == 0.0) return tMoi;
 
@@ -357,10 +357,10 @@ void loop() {
 
   if (millis() - lastSensorRead >= 1000) {
     lastSensorRead = millis();
-    tXaDa      = docNhietDoChongNhieu(PIN_CB_XADA, 2000.0, tXaDa);
-    tNganMat   = docNhietDoChongNhieu(PIN_CB_NGANMAT, 10000.0, tNganMat);
-    tNganDa    = docNhietDoChongNhieu(PIN_CB_NGANDA, 10000.0, tNganDa);
-    tMoiTruong = docNhietDoChongNhieu(PIN_CB_MOITRUONG, 10000.0, tMoiTruong);
+    tXaDa      = docNhietDoChongNhieu(PIN_CB_XADA, 1000.0, tXaDa);
+    tNganMat   = docNhietDoChongNhieu(PIN_CB_NGANMAT, 2000.0, tNganMat);
+    tNganDa    = docNhietDoChongNhieu(PIN_CB_NGANDA, 2000.0, tNganDa);
+    tMoiTruong = docNhietDoChongNhieu(PIN_CB_MOITRUONG, 2000.0, tMoiTruong);
     kiemTraLoiCamBien();
   }
 
