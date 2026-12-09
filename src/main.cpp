@@ -357,10 +357,10 @@ void loop() {
 
   if (millis() - lastSensorRead >= 1000) {
     lastSensorRead = millis();
-    tXaDa      = docNhietDoChongNhieu(PIN_CB_XADA, 5000.0, tXaDa);
+    tXaDa      = docNhietDoChongNhieu(PIN_CB_XADA, 2000.0, tXaDa);
     tNganMat   = docNhietDoChongNhieu(PIN_CB_NGANMAT, 10000.0, tNganMat);
-    tNganDa    = docNhietDoChongNhieu(PIN_CB_NGANDA, 5000.0, tNganDa);
-    tMoiTruong = docNhietDoChongNhieu(PIN_CB_MOITRUONG, 5000.0, tMoiTruong);
+    tNganDa    = docNhietDoChongNhieu(PIN_CB_NGANDA, 10000.0, tNganDa);
+    tMoiTruong = docNhietDoChongNhieu(PIN_CB_MOITRUONG, 10000.0, tMoiTruong);
     kiemTraLoiCamBien();
   }
 
